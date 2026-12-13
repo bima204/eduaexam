@@ -37,7 +37,7 @@ export const ParticipantManager = () => {
   const fetchSessions = async () => {
     try {
       const token = localStorage.getItem('proctor_token');
-      const res = await axios.get('http://localhost:5001/api/sessions', {
+      const res = await axios.get('/api/sessions', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setSessions(res.data);
@@ -53,8 +53,8 @@ export const ParticipantManager = () => {
     try {
       const token = localStorage.getItem('proctor_token');
       const url = sesiId && sesiId !== 'all' 
-        ? `http://localhost:5001/api/users?sesi_id=${sesiId}`
-        : 'http://localhost:5001/api/users';
+        ? `/api/users?sesi_id=${sesiId}`
+        : '/api/users';
       const res = await axios.get(url, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -86,7 +86,7 @@ export const ParticipantManager = () => {
     if (!window.confirm('Yakin ingin menghapus peserta ini?')) return;
     try {
       const token = localStorage.getItem('proctor_token');
-      await axios.delete(`http://localhost:5001/api/users/${id}`, {
+      await axios.delete(`/api/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       await fetchSessions();
@@ -102,7 +102,7 @@ export const ParticipantManager = () => {
     if (!window.confirm(`Yakin ingin menghapus sesi '${target?.nama_sesi || ''}'? Sesi yang dihapus tidak dapat dipulihkan.`)) return;
     try {
       const token = localStorage.getItem('proctor_token');
-      const res = await axios.delete(`http://localhost:5001/api/sessions/${sessionId}`, {
+      const res = await axios.delete(`/api/sessions/${sessionId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert(res.data?.message || `Sesi '${target?.nama_sesi || ''}' berhasil dihapus.`);
@@ -119,7 +119,7 @@ export const ParticipantManager = () => {
     setErrorMsg('');
     try {
       const token = localStorage.getItem('proctor_token');
-      await axios.post('http://localhost:5001/api/users', formData, {
+      await axios.post('/api/users', formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setShowAddModal(false);
@@ -148,7 +148,7 @@ export const ParticipantManager = () => {
     setErrorMsg('');
     try {
       const token = localStorage.getItem('proctor_token');
-      await axios.put(`http://localhost:5001/api/users/${editingId}`, formData, {
+      await axios.put(`/api/users/${editingId}`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setShowEditModal(false);
@@ -246,7 +246,7 @@ export const ParticipantManager = () => {
         }
 
         const token = localStorage.getItem('proctor_token');
-        const res = await axios.post('http://localhost:5001/api/users/import', { 
+        const res = await axios.post('/api/users/import', { 
           users: formattedUsers,
           sesi_id: importSesiId || null
         }, {
@@ -298,7 +298,7 @@ export const ParticipantManager = () => {
   }, [sessions]);
 
   return (
-    <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
+    <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
       <SidebarProctor activePath="/proctor/peserta" />
 
       <div className="flex-1 flex flex-col gap-6 max-w-[1400px] mx-auto w-full overflow-hidden relative z-10">
@@ -364,7 +364,7 @@ export const ParticipantManager = () => {
                   placeholder="Cari NIM, Nama, atau Email Peserta..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 bg-white/70 border border-white/60 rounded-full text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all placeholder:text-slate-400"
+                  className="w-full pl-11 pr-4 py-2.5 bg-white/70 border border-white/60 rounded-full text-sm font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all placeholder:text-slate-400"
                 />
               </div>
 
@@ -438,7 +438,7 @@ export const ParticipantManager = () => {
                       <td className="px-6 py-4 text-slate-500">{p.email}</td>
                       <td className="px-6 py-4">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/70 border border-white/80 text-slate-700 shadow-sm">
-                          <Layers className="w-3 h-3 text-teal-600" />
+                          <Layers className="w-3 h-3 text-blue-700" />
                           <span>{p.nama_sesi || 'Belum Terjadwal'}</span>
                         </span>
                       </td>
@@ -506,7 +506,7 @@ export const ParticipantManager = () => {
                     required
                     value={formData.nomor_induk}
                     onChange={(e) => setFormData({...formData, nomor_induk: e.target.value})}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-colors"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-blue-600 focus:bg-white transition-colors"
                     placeholder="Contoh: 220101001"
                   />
                 </div>
@@ -518,7 +518,7 @@ export const ParticipantManager = () => {
                     required
                     value={formData.nama_lengkap}
                     onChange={(e) => setFormData({...formData, nama_lengkap: e.target.value})}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-colors"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-blue-600 focus:bg-white transition-colors"
                     placeholder="Contoh: Budi Santoso"
                   />
                 </div>
@@ -530,7 +530,7 @@ export const ParticipantManager = () => {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-colors"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-blue-600 focus:bg-white transition-colors"
                     placeholder="budi@student.ac.id"
                   />
                 </div>
@@ -540,7 +540,7 @@ export const ParticipantManager = () => {
                   <select
                     value={formData.sesi_id}
                     onChange={(e) => setFormData({...formData, sesi_id: e.target.value})}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition-colors cursor-pointer"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-blue-600 focus:bg-white transition-colors cursor-pointer"
                   >
                     <option value="">-- Pilih Gelombang Ujian --</option>
                     {sessions.map((s) => (
@@ -552,7 +552,7 @@ export const ParticipantManager = () => {
                 </div>
 
                 <div className="pt-2">
-                  <button type="submit" className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold shadow-lg shadow-emerald-600/20 transition-all cursor-pointer">
+                  <button type="submit" className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl font-bold shadow-lg shadow-blue-700/20 transition-all cursor-pointer">
                     Simpan Peserta
                   </button>
                 </div>
@@ -682,7 +682,7 @@ export const ParticipantManager = () => {
             >
               <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                  <div className="p-2 bg-blue-100 text-blue-800 rounded-xl">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
@@ -715,12 +715,12 @@ export const ParticipantManager = () => {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-600 uppercase tracking-wider ml-1 flex items-center justify-between">
                     <span>1. Pilih Gelombang / Sesi Tujuan</span>
-                    <span className="text-[11px] text-emerald-600 font-semibold normal-case">Wajib dipilih</span>
+                    <span className="text-[11px] text-blue-700 font-semibold normal-case">Wajib dipilih</span>
                   </label>
                   <select
                     value={importSesiId}
                     onChange={(e) => setImportSesiId(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 focus:bg-white transition-colors cursor-pointer"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-700 focus:outline-none focus:border-blue-600 focus:bg-white transition-colors cursor-pointer"
                   >
                     <option value="">-- Tetapkan Gelombang Nanti / Tanpa Gelombang --</option>
                     {sessions.map((s) => (
@@ -740,7 +740,7 @@ export const ParticipantManager = () => {
                     <button
                       type="button"
                       onClick={handleDownloadTemplate}
-                      className="text-xs text-teal-600 hover:text-teal-700 font-bold inline-flex items-center gap-1 hover:underline cursor-pointer"
+                      className="text-xs text-blue-700 hover:text-blue-800 font-bold inline-flex items-center gap-1 hover:underline cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Unduh Template</span>
@@ -764,9 +764,9 @@ export const ParticipantManager = () => {
                   {!importFile ? (
                     <div 
                       onClick={() => modalFileInputRef.current?.click()}
-                      className="border-2 border-dashed border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/20 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all text-center"
+                      className="border-2 border-dashed border-slate-200 hover:border-blue-600 hover:bg-blue-50/20 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all text-center"
                     >
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 transition-colors">
+                      <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:text-blue-700 transition-colors">
                         <Upload className="w-6 h-6" />
                       </div>
                       <div>
@@ -775,9 +775,9 @@ export const ParticipantManager = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center justify-between gap-3">
+                    <div className="p-4 bg-blue-50/70 border border-blue-200/80 rounded-2xl flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 overflow-hidden">
-                        <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-xl shrink-0">
+                        <div className="p-2.5 bg-blue-100 text-blue-800 rounded-xl shrink-0">
                           <CheckCircle2 className="w-5 h-5" />
                         </div>
                         <div className="overflow-hidden">
@@ -818,7 +818,7 @@ export const ParticipantManager = () => {
                     type="button"
                     disabled={isImporting || !importFile}
                     onClick={handleExecuteImport}
-                    className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 py-3 px-4 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl font-bold text-sm shadow-lg shadow-blue-700/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isImporting ? (
                       <>

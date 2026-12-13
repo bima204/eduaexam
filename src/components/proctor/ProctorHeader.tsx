@@ -12,7 +12,7 @@ export const ProctorHeader: React.FC = () => {
   const isEn = language === 'en';
 
   const proctorInfoStr = localStorage.getItem('proctor_info');
-  const proctorName = (proctorInfoStr ? JSON.parse(proctorInfoStr)?.nama_lengkap : '') || (isEn ? 'Chief Proctor' : 'Dosen Pengawas Utama');
+  const proctorName = (proctorInfoStr ? JSON.parse(proctorInfoStr)?.nama_lengkap : '') || (isEn ? 'Chief Proctor' : 'Pengawas Utama');
   const firstName = proctorName.split(' ')[0];
 
   const isDashboard = location.pathname === '/proctor/dashboard';

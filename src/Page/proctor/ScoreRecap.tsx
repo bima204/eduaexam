@@ -242,7 +242,7 @@ export const ScoreRecap: React.FC = () => {
  };
 
  return (
- <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
+ <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
  
  {/* Sidebar */}
  <SidebarProctor activePath="/proctor/recap" />
@@ -268,7 +268,7 @@ export const ScoreRecap: React.FC = () => {
  
  <div className="flex items-center gap-3 self-start md:self-auto">
  <button onClick={handleExportExcel} disabled={filteredData.length === 0} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 hover:bg-white text-slate-700 font-bold text-sm transition-all shadow-sm border border-white/70 hover:shadow-md cursor-pointer disabled:opacity-50 whitespace-nowrap">
- <Download className="w-4 h-4 text-emerald-600" />
+ <Download className="w-4 h-4 text-blue-700" />
  <span>Ekspor Excel (.xlsx)</span>
  </button>
  </div>
@@ -297,12 +297,12 @@ export const ScoreRecap: React.FC = () => {
  </div>
 
  <div className="bg-white/50 backdrop-blur-md p-4 rounded-2xl border border-white/60 shadow-sm flex items-center gap-3.5">
- <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+ <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
  <CheckCircle2 className="w-5 h-5" />
  </div>
  <div className="min-w-0">
  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kelulusan S1</p>
- <p className="text-xl font-black text-emerald-600 tracking-tight">{analytics.passRate}% <span className="text-xs font-semibold text-slate-400">({analytics.passCount} Lulus)</span></p>
+ <p className="text-xl font-black text-blue-700 tracking-tight">{analytics.passRate}% <span className="text-xs font-semibold text-slate-400">({analytics.passCount} Lulus)</span></p>
  </div>
  </div>
 
@@ -329,7 +329,7 @@ export const ScoreRecap: React.FC = () => {
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
  placeholder="Cari berdasarkan NIM atau Nama..."
- className="w-full pl-11 pr-4 py-2.5 bg-white/60 border border-white/50 rounded-full text-sm font-medium focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all"
+ className="w-full pl-11 pr-4 py-2.5 bg-white/60 border border-white/50 rounded-full text-sm font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 transition-all"
  />
  </div>
  
@@ -391,7 +391,7 @@ export const ScoreRecap: React.FC = () => {
  <td className="p-4 border-y border-transparent group-hover:border-white/40">
  <div className="flex flex-col gap-1">
  <span className="font-bold text-slate-800">{item.nama_lengkap}</span>
- <span className="inline-block text-[11px] font-semibold text-teal-800/80 bg-teal-50/70 border border-teal-200/50 px-2 py-0.5 rounded-md w-max">
+ <span className="inline-block text-[11px] font-semibold text-blue-900/80 bg-blue-50/70 border border-blue-200/50 px-2 py-0.5 rounded-md w-max">
  {item.nama_sesi || 'Sesi 1'}
  </span>
  </div>
@@ -422,17 +422,17 @@ export const ScoreRecap: React.FC = () => {
  </td>
  <td className="p-4 border-y border-transparent group-hover:border-white/40 text-center">
  <div className="flex flex-col items-center gap-1.5">
- <span className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold ${isPassed ? 'bg-teal-50/80 text-teal-800 border border-teal-200/60' : 'bg-slate-100/80 text-slate-500 border border-slate-200/60'}`}>
+ <span className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold ${isPassed ? 'bg-blue-50/80 text-blue-900 border border-blue-200/60' : 'bg-slate-100/80 text-slate-500 border border-slate-200/60'}`}>
  Level {item.level_cefr}
  </span>
- <span className={`text-[10px] font-semibold ${isPassed ? 'text-teal-700' : 'text-slate-400'}`}>
+ <span className={`text-[10px] font-semibold ${isPassed ? 'text-blue-800' : 'text-slate-400'}`}>
  {isPassed ? 'Lulus Sidang Skripsi' : 'Belum Memenuhi Syarat'}
  </span>
  </div>
  </td>
  <td className="p-4 rounded-r-2xl border-y border-r border-transparent group-hover:border-white/40 text-right">
  <div className="flex items-center justify-end gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
- <button onClick={() => generateCertificate(item)} className="p-2 rounded-xl bg-white/60 text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors border border-white/40 cursor-pointer" title="Cetak PDF Sertifikat">
+ <button onClick={() => generateCertificate(item)} className="p-2 rounded-xl bg-white/60 text-slate-500 hover:text-blue-800 hover:bg-blue-50 transition-colors border border-white/40 cursor-pointer" title="Cetak PDF Sertifikat">
  <FileText className="w-4 h-4" />
  </button>
 

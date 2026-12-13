@@ -63,7 +63,7 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
         {/* Legend */}
         <div className={`py-4 border-b flex items-center justify-around text-xs font-medium ${isLight ? 'border-slate-200 text-slate-600' : 'border-slate-800 text-slate-300'}`}>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-emerald-500"></span>
+            <span className="w-3 h-3 rounded bg-blue-600"></span>
             <span>Dijawab ({answeredCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -77,7 +77,7 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
         </div>
 
         {/* Question Grid */}
-        <div className="flex-1 overflow-y-auto py-4">
+        <div className="flex-1 overflow-y-auto py-4 px-2 pr-3">
           <div className="grid grid-cols-5 gap-2.5">
             {questionIds.map((qId, index) => {
               const ans = userAnswersMap[qId];
@@ -90,7 +90,7 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
               if (isFlagged) {
                 btnClass = 'bg-amber-500 text-slate-950 font-bold border border-amber-400';
               } else if (isAnswered) {
-                btnClass = 'bg-emerald-600 text-white font-bold';
+                btnClass = 'bg-blue-700 text-white font-bold';
               }
 
               if (isCurrent) {

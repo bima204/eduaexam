@@ -43,7 +43,7 @@ const MiniAudioPlayer = ({ src, filename, className = '' }: { src: string, filen
       />
       <button 
         onClick={togglePlay}
-        className="w-10 h-10 shrink-0 rounded-full bg-emerald-600 text-slate-800 flex items-center justify-center hover:bg-emerald-700 transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.04)] cursor-pointer"
+        className="w-10 h-10 shrink-0 rounded-full bg-blue-700 text-slate-800 flex items-center justify-center hover:bg-blue-800 transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.04)] cursor-pointer"
       >
         {isPlaying ? <PauseCircle className="w-5 h-5" /> : <PlayCircle className="w-5 h-5 ml-0.5" />}
       </button>
@@ -54,20 +54,20 @@ const MiniAudioPlayer = ({ src, filename, className = '' }: { src: string, filen
         <span className="text-[10px] font-bold text-slate-400">Audio Preview</span>
       </div>
       <div className={`flex items-end gap-1 h-5 ml-4 opacity-50 ${isPlaying ? '' : 'hidden'}`}>
-        <div className="w-1 h-3 bg-emerald-600 rounded-full animate-pulse"></div>
-        <div className="w-1 h-5 bg-emerald-600 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }}></div>
-        <div className="w-1 h-2 bg-emerald-600 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-        <div className="w-1 h-4 bg-emerald-600 rounded-full animate-pulse" style={{ animationDelay: '0.3s' }}></div>
-        <div className="w-1 h-5 bg-emerald-600 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
-        <div className="w-1 h-3 bg-emerald-600 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+        <div className="w-1 h-3 bg-blue-700 rounded-full animate-pulse"></div>
+        <div className="w-1 h-5 bg-blue-700 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }}></div>
+        <div className="w-1 h-2 bg-blue-700 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+        <div className="w-1 h-4 bg-blue-700 rounded-full animate-pulse" style={{ animationDelay: '0.3s' }}></div>
+        <div className="w-1 h-5 bg-blue-700 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+        <div className="w-1 h-3 bg-blue-700 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
       </div>
       <div className={`flex items-center gap-1 h-5 ml-4 opacity-30 ${isPlaying ? 'hidden' : ''}`}>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
-        <div className="w-1 h-1 bg-emerald-600 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
+        <div className="w-1 h-1 bg-blue-700 rounded-full"></div>
       </div>
     </div>
   );
@@ -468,7 +468,7 @@ export const QuestionBank: React.FC = () => {
                 onChange={toggleSelectAll}
                 className="sr-only peer"
               />
-              <div className="w-5 h-5 rounded-lg border-2 border-slate-300 bg-white peer-checked:bg-teal-600 peer-checked:border-teal-600 flex items-center justify-center transition-all shadow-xs group-hover/sel:border-teal-500">
+              <div className="w-5 h-5 rounded-lg border-2 border-slate-300 bg-white peer-checked:bg-blue-700 peer-checked:border-blue-700 flex items-center justify-center transition-all shadow-xs group-hover/sel:border-blue-600">
                 <Check className="w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity stroke-[3]" />
               </div>
             </div>
@@ -679,9 +679,9 @@ export const QuestionBank: React.FC = () => {
               onClick={() => toggleQuestionAudio(q)}
               className={`p-2 rounded-full transition-all flex items-center justify-center cursor-pointer shadow-xs ${
                 isPlaying 
-                  ? 'bg-teal-600 text-white ring-2 ring-teal-400 scale-105 shadow-teal-500/30' 
+                  ? 'bg-blue-700 text-white ring-2 ring-blue-400 scale-105 shadow-blue-600/30' 
                   : audioExists 
-                    ? 'bg-teal-50 text-teal-600 border border-teal-200/80 hover:bg-teal-100 hover:scale-105' 
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200/80 hover:bg-blue-100 hover:scale-105' 
                     : hasAudio 
                       ? 'bg-amber-50 text-amber-600 border border-amber-200/80 hover:bg-amber-100' 
                       : 'bg-slate-100 text-slate-400 hover:text-slate-600 hover:bg-slate-200'
@@ -705,7 +705,7 @@ export const QuestionBank: React.FC = () => {
               )}
             </button>
           )}
-          <button onClick={() => openEditQuestion(q)} className="p-2 rounded-full bg-white/60 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer" title="Edit Soal">
+          <button onClick={() => openEditQuestion(q)} className="p-2 rounded-full bg-white/60 text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer" title="Edit Soal">
             <Edit2 className="w-4 h-4" />
           </button>
           <button onClick={() => handleDeleteQuestion(q.id)} className="p-2 rounded-full bg-white/60 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Hapus">
@@ -728,7 +728,7 @@ export const QuestionBank: React.FC = () => {
               </div>
             </label>
             <span className={`w-11 h-11 rounded-2xl font-black flex items-center justify-center text-center text-base leading-none select-none transition-colors ${
-              isSelected ? 'bg-rose-100 text-rose-700 font-black' : 'bg-emerald-50 text-emerald-600'
+              isSelected ? 'bg-rose-100 text-rose-700 font-black' : 'bg-blue-50 text-blue-700'
             }`}>
               <span className="flex items-center justify-center text-center leading-none select-none">
                 {index + 1}
@@ -749,9 +749,9 @@ export const QuestionBank: React.FC = () => {
                     onClick={() => toggleQuestionAudio(q)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       isPlaying
-                        ? 'bg-teal-600 text-white shadow-sm shadow-teal-500/30'
+                        ? 'bg-blue-700 text-white shadow-sm shadow-blue-600/30'
                         : audioExists
-                          ? 'bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100'
+                          ? 'bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100'
                           : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
                     }`}
                     title={`Klik untuk ${isPlaying ? 'jeda' : 'putar'} audio`}
@@ -768,7 +768,7 @@ export const QuestionBank: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Volume2 className="w-3.5 h-3.5 text-teal-600" />
+                        <Volume2 className="w-3.5 h-3.5 text-blue-700" />
                         <span>Audio Terhubung: {audioDisplayName}</span>
                         <PlayCircle className="w-3.5 h-3.5 opacity-60" />
                       </>
@@ -797,22 +797,22 @@ export const QuestionBank: React.FC = () => {
                 return (
                   <div 
                     key={opt} 
-                    className={`relative p-3.5 rounded-[1rem] border-2 transition-all flex items-center gap-3 ${isCorrect ? 'bg-emerald-50 border-emerald-500 shadow-xs' : 'bg-white/60 border-white/50'}`}
+                    className={`relative p-3.5 rounded-[1rem] border-2 transition-all flex items-center gap-3 ${isCorrect ? 'bg-blue-50 border-blue-600 shadow-xs' : 'bg-white/60 border-white/50'}`}
                   >
                     <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-black leading-none select-none transition-all ${
                       isCorrect 
-                        ? 'bg-emerald-500 text-white shadow-xs' 
+                        ? 'bg-blue-600 text-white shadow-xs' 
                         : 'bg-white/80 text-slate-600 border border-slate-200/80'
                     }`}>
                       <span className="flex items-center justify-center text-center leading-none select-none">
                         {opt}
                       </span>
                     </span>
-                    <span className={`font-medium text-sm flex-1 ${isCorrect ? 'text-emerald-900 font-bold' : 'text-slate-700'}`}>
+                    <span className={`font-medium text-sm flex-1 ${isCorrect ? 'text-blue-950 font-bold' : 'text-slate-700'}`}>
                       {optionText}
                     </span>
                     {isCorrect && (
-                      <div className="absolute -top-3 -right-2 bg-emerald-500 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-1">
+                      <div className="absolute -top-3 -right-2 bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Kunci Jawaban
                       </div>
                     )}
@@ -827,7 +827,7 @@ export const QuestionBank: React.FC = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
+    <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
       
       {/* 1. Sidebar */}
       <SidebarProctor activePath="/proctor/bank" />
@@ -886,7 +886,7 @@ export const QuestionBank: React.FC = () => {
                   onClick={() => { setEditQId(null); setPertanyaan(""); setPilihanA(""); setPilihanB(""); setPilihanC(""); setPilihanD(""); setCreateQModalOpen(true); }} 
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 hover:bg-white text-slate-700 font-bold text-sm transition-all shadow-sm border border-white/70 hover:shadow-md cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 text-emerald-600" />
+                  <Plus className="w-4 h-4 text-blue-700" />
                   <span>Tambah Butir Soal</span>
                 </button>
 
@@ -895,7 +895,7 @@ export const QuestionBank: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 hover:bg-white text-slate-700 font-bold text-sm transition-all shadow-sm border border-white/70 hover:shadow-md cursor-pointer"
                   title="Buka Media Library untuk mengelola berkas audio"
                 >
-                  <Music className="w-4 h-4 text-teal-600" />
+                  <Music className="w-4 h-4 text-blue-700" />
                   <span>Media Library</span>
                 </button>
               </div>
@@ -991,7 +991,7 @@ export const QuestionBank: React.FC = () => {
              <option value="C">Jawaban Benar: C</option>
              <option value="D">Jawaban Benar: D</option>
            </select>
-           <button type="submit" disabled={submitting} className="bg-emerald-600 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-emerald-700 cursor-pointer shadow-md">
+           <button type="submit" disabled={submitting} className="bg-blue-700 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-blue-800 cursor-pointer shadow-md">
               {submitting ? 'Menyimpan...' : 'Simpan Soal'}
            </button>
         </form>
@@ -1000,7 +1000,7 @@ export const QuestionBank: React.FC = () => {
       <Modal isOpen={createPassageModalOpen} onClose={() => setCreatePassageModalOpen(false)} title={editPassageId ? "Edit Wacana" : "Tambah Wacana"}>
         <form onSubmit={handleSavePassage} className="flex flex-col gap-4 text-slate-800">
            <textarea placeholder="Teks Wacana (Reading Comprehension)..." value={wacanaTeks} onChange={e => setWacanaTeks(e.target.value)} required className="p-3 border rounded-xl bg-white" rows={8}></textarea>
-           <button type="submit" disabled={submitting} className="bg-emerald-600 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-emerald-700 cursor-pointer shadow-md">
+           <button type="submit" disabled={submitting} className="bg-blue-700 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-blue-800 cursor-pointer shadow-md">
               {submitting ? 'Menyimpan...' : 'Simpan Wacana'}
            </button>
         </form>
@@ -1008,18 +1008,18 @@ export const QuestionBank: React.FC = () => {
 
       <Modal isOpen={audioModalOpen} onClose={() => setAudioModalOpen(false)} title="Unggah Master Audio">
         <form onSubmit={handleAudioUpload} className="flex flex-col gap-4 text-slate-800">
-           <div className="p-4 border-2 border-dashed border-emerald-200 rounded-xl bg-emerald-50 text-center">
-             <Volume2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-             <p className="text-sm font-medium text-emerald-800 mb-4">Pilih file MP3 untuk dijadikan master track Listening Section.</p>
+           <div className="p-4 border-2 border-dashed border-blue-200 rounded-xl bg-blue-50 text-center">
+             <Volume2 className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+             <p className="text-sm font-medium text-blue-900 mb-4">Pilih file MP3 untuk dijadikan master track Listening Section.</p>
              <input 
                type="file" 
                accept="audio/mp3,audio/*" 
                onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
-               className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 w-full"
+               className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800 w-full"
                required
              />
            </div>
-           <button type="submit" disabled={submitting} className="bg-emerald-600 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-emerald-700 cursor-pointer shadow-md">
+           <button type="submit" disabled={submitting} className="bg-blue-700 text-slate-800 p-3 rounded-xl font-bold mt-2 hover:bg-blue-800 cursor-pointer shadow-md">
               {submitting ? 'Mengunggah...' : 'Simpan & Jadikan Master Audio'}
            </button>
         </form>
@@ -1045,7 +1045,7 @@ export const QuestionBank: React.FC = () => {
                 type="button"
                 onClick={() => libraryFileInputRef.current?.click()}
                 disabled={uploadingLibraryAudio}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {uploadingLibraryAudio ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 <span>Upload MP3 Baru</span>
@@ -1063,12 +1063,12 @@ export const QuestionBank: React.FC = () => {
           <div className="flex-1 overflow-y-auto space-y-3 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
             {loadingAudioLibrary ? (
               <div className="py-12 flex flex-col items-center justify-center text-slate-400">
-                <RefreshCw className="w-6 h-6 animate-spin mb-2 text-emerald-500" />
+                <RefreshCw className="w-6 h-6 animate-spin mb-2 text-blue-600" />
                 <span className="text-xs font-semibold">Memuat audio...</span>
               </div>
             ) : audioLibraryFiles.length === 0 ? (
               <div className="py-12 flex flex-col items-center justify-center text-center p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400">
-                <Music className="w-10 h-10 mb-2 opacity-40 text-emerald-600" />
+                <Music className="w-10 h-10 mb-2 opacity-40 text-blue-700" />
                 <p className="font-bold text-sm text-slate-600">Pustaka Audio Masih Kosong</p>
                 <p className="text-xs text-slate-400 mt-1 max-w-xs">
                   Belum ada file audio di server. Klik "Upload MP3 Baru" di atas untuk menambahkan berkas.
@@ -1084,7 +1084,7 @@ export const QuestionBank: React.FC = () => {
                   <div
                     key={audio.filename}
                     className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
-                      isCurrentMaster ? 'bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-400' : 'bg-white border-slate-200 hover:border-slate-300'
+                      isCurrentMaster ? 'bg-blue-50/70 border-blue-300 ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center gap-3 overflow-hidden flex-1">
@@ -1092,7 +1092,7 @@ export const QuestionBank: React.FC = () => {
                         type="button"
                         onClick={() => toggleModalPlay(audio.url)}
                         className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-                          isPlaying ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                          isPlaying ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
                         }`}
                         title={isPlaying ? 'Pause' : 'Putar'}
                       >
@@ -1104,7 +1104,7 @@ export const QuestionBank: React.FC = () => {
                             {audio.filename}
                           </p>
                           {isCurrentMaster && (
-                            <span className="shrink-0 text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span className="shrink-0 text-[10px] font-bold bg-blue-700 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
                               <Check className="w-3 h-3" /> Master Aktif
                             </span>
                           )}
@@ -1120,7 +1120,7 @@ export const QuestionBank: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSelectMasterAudio(audio.url)}
-                          className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm"
+                          className="px-3 py-1.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm"
                         >
                           Pilih Jadi Master
                         </button>
@@ -1128,7 +1128,7 @@ export const QuestionBank: React.FC = () => {
                         <button
                           type="button"
                           disabled
-                          className="px-3 py-1.5 rounded-full bg-slate-100 text-emerald-700 font-bold text-xs cursor-default"
+                          className="px-3 py-1.5 rounded-full bg-slate-100 text-blue-800 font-bold text-xs cursor-default"
                         >
                           Sedang Aktif
                         </button>

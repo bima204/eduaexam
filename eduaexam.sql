@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 17 Okt 2026 pada 17.19
+-- Waktu pembuatan: 13 Des 2026 pada 10.24
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `db_stbtoefl`
+-- Database: `eduaexam`
 --
 
 -- --------------------------------------------------------
@@ -216,7 +216,8 @@ CREATE TABLE `hasil_ujian` (
 INSERT INTO `hasil_ujian` (`id`, `pengguna_id`, `sesi_id`, `benar_listening`, `benar_structure`, `benar_reading`, `skala_listening`, `skala_structure`, `skala_reading`, `total_skor_toefl`, `level_cefr`, `selesai_pada`) VALUES
 (16, 62, 1, 0, 0, 0, 31, 31, 31, 310, 'A2', '2026-10-17 08:57:30'),
 (20, 59, 1, 0, 0, 0, 31, 31, 31, 310, 'A2', '2026-10-17 09:02:47'),
-(22, 61, 1, 1, 0, 0, 31, 31, 31, 310, 'A2', '2026-10-17 09:36:49');
+(22, 61, 1, 1, 0, 0, 31, 31, 31, 310, 'A2', '2026-10-17 09:36:49'),
+(26, 42, 1, 0, 0, 0, 31, 31, 31, 310, 'A2', '2026-12-13 08:45:27');
 
 -- --------------------------------------------------------
 
@@ -233,6 +234,13 @@ CREATE TABLE `jawaban_mahasiswa` (
   `stempel_waktu_klien` bigint(20) UNSIGNED NOT NULL COMMENT 'Unix epoch millisecond',
   `diperbarui_pada` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data untuk tabel `jawaban_mahasiswa`
+--
+
+INSERT INTO `jawaban_mahasiswa` (`id`, `pengguna_id`, `sesi_id`, `soal_id`, `jawaban_dipilih`, `stempel_waktu_klien`, `diperbarui_pada`) VALUES
+(264, 42, 1, 396, 'A', 1797151521046, '2026-12-13 08:45:21');
 
 -- --------------------------------------------------------
 
@@ -472,13 +480,13 @@ ALTER TABLE `bank_soal`
 -- AUTO_INCREMENT untuk tabel `hasil_ujian`
 --
 ALTER TABLE `hasil_ujian`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT untuk tabel `jawaban_mahasiswa`
 --
 ALTER TABLE `jawaban_mahasiswa`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=264;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=266;
 
 --
 -- AUTO_INCREMENT untuk tabel `pengguna`

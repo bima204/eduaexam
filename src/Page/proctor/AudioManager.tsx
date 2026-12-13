@@ -204,7 +204,7 @@ export const AudioManager: React.FC = () => {
   );
 
   return (
-    <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
+    <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
       <SidebarProctor activePath="/proctor/audio" />
       
       <div className="flex-1 flex flex-col gap-6 max-w-[1400px] mx-auto w-full overflow-hidden relative z-10">
@@ -222,7 +222,7 @@ export const AudioManager: React.FC = () => {
               onClick={() => navigate('/proctor/bank?section=1')}
               className="inline-flex items-center gap-2 px-4 py-2 bg-white/70 hover:bg-white text-slate-700 rounded-full font-bold text-xs border border-slate-200 shadow-sm transition-all cursor-pointer hover:shadow"
             >
-              <ArrowLeft className="w-4 h-4 text-teal-600" />
+              <ArrowLeft className="w-4 h-4 text-blue-700" />
               <span>Kembali ke Bank Soal</span>
             </button>
           </div>
@@ -231,7 +231,7 @@ export const AudioManager: React.FC = () => {
           <div className="bg-white/50 backdrop-blur-md border border-white/70 rounded-[2rem] p-6 md:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <Music className="w-6 h-6 text-teal-600" />
+                <Music className="w-6 h-6 text-blue-700" />
                 Media Library (Audio Bank)
               </h2>
               <p className="text-slate-500 mt-1 max-w-xl text-sm leading-relaxed">
@@ -263,7 +263,7 @@ export const AudioManager: React.FC = () => {
               <button 
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="px-5 py-2.5 bg-teal-600 text-white rounded-full font-bold shadow-md shadow-teal-500/30 hover:bg-teal-500 transition-colors flex items-center gap-2 text-sm disabled:opacity-50"
+                className="px-5 py-2.5 bg-blue-700 text-white rounded-full font-bold shadow-md shadow-blue-600/30 hover:bg-blue-600 transition-colors flex items-center gap-2 text-sm disabled:opacity-50"
               >
                 {uploading ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -307,13 +307,13 @@ export const AudioManager: React.FC = () => {
                 initial={{ opacity: 0, y: -10 }} 
                 animate={{ opacity: 1, y: 0 }} 
                 exit={{ opacity: 0 }}
-                className="bg-teal-50/90 border border-teal-200 text-teal-700 px-6 py-4 rounded-2xl flex items-center justify-between shadow-sm backdrop-blur-sm"
+                className="bg-blue-50/90 border border-blue-200 text-blue-800 px-6 py-4 rounded-2xl flex items-center justify-between shadow-sm backdrop-blur-sm"
               >
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 shrink-0" />
                   <p className="font-medium text-sm">{success}</p>
                 </div>
-                <button onClick={() => setSuccess(null)} className="text-teal-500 hover:text-teal-700">
+                <button onClick={() => setSuccess(null)} className="text-blue-600 hover:text-blue-800">
                   <X className="w-4 h-4" />
                 </button>
               </motion.div>
@@ -329,17 +329,17 @@ export const AudioManager: React.FC = () => {
                 placeholder="Cari nama file audio..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white/60 border border-white/80 rounded-full text-sm font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/50 backdrop-blur-sm shadow-sm"
+                className="w-full pl-10 pr-4 py-2 bg-white/60 border border-white/80 rounded-full text-sm font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/50 backdrop-blur-sm shadow-sm"
               />
             </div>
 
             <div className="text-xs font-bold text-slate-500 flex items-center gap-3">
               <span className="px-3 py-1 bg-white/60 rounded-full border border-white/70">
-                Total File: <strong className="text-teal-700">{audioFiles.length}</strong>
+                Total File: <strong className="text-blue-800">{audioFiles.length}</strong>
               </span>
               {audioFiles.length > 0 && (
                 <span className="px-3 py-1 bg-white/60 rounded-full border border-white/70">
-                  Digunakan: <strong className="text-emerald-700">{audioFiles.filter(a => (a.usedCount || 0) > 0).length}</strong>
+                  Digunakan: <strong className="text-blue-800">{audioFiles.filter(a => (a.usedCount || 0) > 0).length}</strong>
                 </span>
               )}
             </div>
@@ -349,12 +349,12 @@ export const AudioManager: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {loading ? (
               <div className="col-span-full py-16 flex flex-col items-center justify-center text-slate-400">
-                <RefreshCw className="w-8 h-8 animate-spin mb-4 text-teal-500" />
+                <RefreshCw className="w-8 h-8 animate-spin mb-4 text-blue-600" />
                 <p className="font-medium">Memuat pustaka audio...</p>
               </div>
             ) : filteredAudioFiles.length === 0 ? (
               <div className="col-span-full py-16 flex flex-col items-center justify-center text-slate-400 bg-white/40 rounded-[2rem] border border-white/60 border-dashed p-8 text-center backdrop-blur-sm">
-                <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-4 shadow-sm">
+                <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center mb-4 shadow-sm">
                   <FileAudio className="w-8 h-8" />
                 </div>
                 <p className="font-bold text-lg text-slate-700">
@@ -369,7 +369,7 @@ export const AudioManager: React.FC = () => {
                   <div className="mt-6 flex justify-center">
                     <button 
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-6 py-2.5 bg-teal-600 text-white rounded-full font-bold shadow-md shadow-teal-500/20 hover:bg-teal-500 transition-colors flex items-center gap-2 text-sm"
+                      className="px-6 py-2.5 bg-blue-700 text-white rounded-full font-bold shadow-md shadow-blue-600/20 hover:bg-blue-600 transition-colors flex items-center gap-2 text-sm"
                     >
                       <Upload className="w-4 h-4" />
                       Upload File Audio Sekarang
@@ -388,7 +388,7 @@ export const AudioManager: React.FC = () => {
                     key={audio.filename} 
                     className={`bg-white/50 backdrop-blur-md border rounded-2xl p-5 shadow-[0_4px_20px_rgb(0,0,0,0.03)] flex flex-col justify-between group hover:bg-white/80 transition-all ${
                       isPlaying 
-                        ? 'border-teal-500/80 shadow-[0_4px_25px_rgba(20,184,166,0.18)] bg-white/85' 
+                        ? 'border-blue-600/80 shadow-[0_4px_25px_rgba(37,99,235,0.18)] bg-white/85' 
                         : 'border-white/70'
                     }`}
                   >
@@ -401,8 +401,8 @@ export const AudioManager: React.FC = () => {
                             title={isPlaying ? 'Jeda' : 'Putar Audio'}
                             className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center cursor-pointer shadow-sm transition-all ${
                               isPlaying 
-                                ? 'bg-teal-600 text-white shadow-teal-500/30 ring-4 ring-teal-500/20' 
-                                : 'bg-teal-50 text-teal-600 hover:bg-teal-100 hover:scale-105'
+                                ? 'bg-blue-700 text-white shadow-blue-600/30 ring-4 ring-blue-600/20' 
+                                : 'bg-blue-50 text-blue-700 hover:bg-blue-100 hover:scale-105'
                             }`}
                           >
                             {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
@@ -410,7 +410,7 @@ export const AudioManager: React.FC = () => {
                           
                           <div className="overflow-hidden flex-1 min-w-0">
                             <h4 
-                              className="font-bold text-slate-800 truncate text-sm hover:text-teal-700 transition-colors cursor-pointer" 
+                              className="font-bold text-slate-800 truncate text-sm hover:text-blue-800 transition-colors cursor-pointer" 
                               title={audio.filename}
                               onClick={() => togglePlay(audio.url)}
                             >
@@ -420,7 +420,7 @@ export const AudioManager: React.FC = () => {
                               <span className="text-xs font-semibold text-slate-400">{formatSize(audio.size)}</span>
                               <span className="text-[10px] text-slate-300">•</span>
                               {isUsed ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60" title={`Digunakan di butir soal ID: ${audio.questionIds?.join(', ')}`}>
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60" title={`Digunakan di butir soal ID: ${audio.questionIds?.join(', ')}`}>
                                   <Volume2 className="w-3 h-3" />
                                   Dipakai: {audio.usedCount} Soal
                                 </span>
@@ -438,13 +438,13 @@ export const AudioManager: React.FC = () => {
                           {(() => {
                             const isMaster = activeMasterAudio === audio.url || activeMasterAudio === audio.filename || activeMasterAudio === `/static/audio/${audio.filename}`;
                             return isMaster ? (
-                              <span className="text-[10px] font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm whitespace-nowrap">
+                              <span className="text-[10px] font-bold bg-blue-700 text-white px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm whitespace-nowrap">
                                 <Check className="w-3 h-3" /> Master Aktif
                               </span>
                             ) : (
                               <button
                                 onClick={() => handleSetAsMaster(audio.url)}
-                                className="text-[10px] font-bold bg-white text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+                                className="text-[10px] font-bold bg-white text-blue-800 hover:bg-blue-700 hover:text-white border border-blue-200 px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors shadow-sm cursor-pointer whitespace-nowrap"
                                 title="Jadikan file ini sebagai Master Audio Section 1"
                               >
                                 <Check className="w-3 h-3" /> Jadikan Master
@@ -464,10 +464,10 @@ export const AudioManager: React.FC = () => {
                         <button
                           onClick={() => copyToClipboard(audio.filename)}
                           title="Salin Nama File"
-                          className="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg hover:bg-teal-50 transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-blue-700 rounded-lg hover:bg-blue-50 transition-colors"
                         >
                           {copiedFilename === audio.filename ? (
-                            <Check className="w-4 h-4 text-emerald-600" />
+                            <Check className="w-4 h-4 text-blue-700" />
                           ) : (
                             <Copy className="w-4 h-4" />
                           )}
@@ -478,7 +478,7 @@ export const AudioManager: React.FC = () => {
                           href={audioSrc}
                           download={audio.filename}
                           title="Unduh File MP3"
-                          className="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg hover:bg-teal-50 transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-blue-700 rounded-lg hover:bg-blue-50 transition-colors"
                         >
                           <Download className="w-4 h-4" />
                         </a>

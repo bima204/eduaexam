@@ -8,12 +8,12 @@ import {
 import { useLanguage } from '../../services/languageContext';
 import { useTheme } from '../../services/themeContext';
 
-// ... (in SidebarProctorProps...)
 interface SidebarProctorProps {
   activePath: string;
+  onNavigateInterceptor?: (path: string, proceed: () => void) => void;
 }
 
-export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) => {
+export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath, onNavigateInterceptor }) => {
   const navigate = useNavigate();
   const { language } = useLanguage();
   const { theme, isDark, isWarm } = useTheme();
@@ -45,6 +45,14 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
     localStorage.removeItem('proctor_token');
     localStorage.removeItem('proctor_info');
     navigate('/proctor/login');
+  };
+
+  const safeNavigate = (path: string) => {
+    if (onNavigateInterceptor) {
+      onNavigateInterceptor(path, () => navigate(path));
+    } else {
+      navigate(path);
+    }
   };
 
   const navItems = [
@@ -107,9 +115,9 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
         title="Toggle Sidebar (Ctrl+B)"
       >
         <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden shadow-sm border p-0.5 transition-colors ${
-          isDark ? 'bg-slate-800 border-slate-700' : isWarm ? 'bg-[#FFFDF9] border-[#E8DEC8]' : 'bg-white border-white/60 group-hover:bg-white/80'
+          isDark ? 'bg-white border-slate-700' : isWarm ? 'bg-[#FFFDF9] border-[#E8DEC8]' : 'bg-white border-slate-200/80 group-hover:bg-white'
         }`}>
-          <img src="/8Tg9xjvN_400x400-removebg-preview.png" alt="Logo" className="w-full h-full object-contain" />
+          <img src="/logo-edua.png" alt="Logo EduA" className="w-full h-full object-contain" />
         </div>
         <AnimatePresence initial={false}>
           {!isCollapsed && (
@@ -118,11 +126,13 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
               animate={{ opacity: 1, width: 'auto', marginLeft: 12 }}
               exit={{ opacity: 0, width: 0, marginLeft: 0 }}
               transition={{ duration: 0.2 }}
-              className={`text-lg font-bold tracking-tight whitespace-nowrap overflow-hidden ${
-                isDark ? 'text-white' : isWarm ? 'text-[#3E2723]' : 'text-slate-800'
+              className={`text-lg font-extrabold tracking-tight whitespace-nowrap overflow-hidden ${
+                isDark ? 'text-white' : isWarm ? 'text-[#3E2723]' : 'text-slate-900'
               }`}
             >
-              Proctor Menu
+              <span className={isDark ? 'text-rose-400' : 'text-[#D81F26]'}>Edu</span>
+              <span className={isDark ? 'text-blue-400' : 'text-[#1E3A8A]'}>A</span>
+              <span className="ml-1 font-bold">Exam</span>
             </motion.span>
           )}
         </AnimatePresence>
@@ -156,35 +166,37 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
                   if (item.subItems) {
                     toggleExpand(item.title, e);
                   } else {
-                    navigate(item.path);
+                    safeNavigate(item.path);
                   }
                 }}
                 title={item.title}
                 className={`h-12 w-full rounded-full flex items-center cursor-pointer transition-all duration-300 group relative ${isCollapsed ? 'justify-center' : 'px-1'} ${
                   isActive && !item.subItems
                     ? (isDark 
-                        ? 'bg-slate-800 text-emerald-400 shadow-sm border border-slate-700/70' 
+                        ? 'bg-blue-900/50 text-blue-300 shadow-sm border border-blue-700/60' 
                         : isWarm 
                         ? 'bg-[#F2EAE0] text-[#3E2723] shadow-sm border border-[#DDD0BC]' 
-                        : 'bg-white text-slate-900 shadow-sm border border-white/60')
+                        : 'bg-[#1E3A8A] text-white shadow-md shadow-blue-900/20 border border-[#1E3A8A]')
                     : isActive && item.subItems 
-                      ? (isDark ? 'text-emerald-400 font-bold' : isWarm ? 'text-[#3E2723] font-bold' : 'text-slate-900 font-bold')
+                      ? (isDark ? 'text-blue-400 font-bold' : isWarm ? 'text-[#3E2723] font-bold' : 'text-[#1E3A8A] font-bold')
                       : (isDark 
                           ? 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100' 
                           : isWarm 
                           ? 'text-[#795548] hover:bg-[#F2EAE0]/60 hover:text-[#3E2723]' 
-                          : 'text-slate-500 hover:bg-white/40 hover:text-slate-800')
+                          : 'text-slate-500 hover:bg-blue-50/70 hover:text-[#1E3A8A]')
                 }`}
               >
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
                   isActive && item.subItems 
-                    ? (isDark ? 'bg-slate-800 shadow-sm border border-slate-700/70' : isWarm ? 'bg-[#F2EAE0] shadow-sm border border-[#DDD0BC]' : 'bg-white shadow-sm border border-white/60') 
+                    ? (isDark ? 'bg-slate-800 shadow-sm border border-slate-700/70' : isWarm ? 'bg-[#F2EAE0] shadow-sm border border-[#DDD0BC]' : 'bg-blue-50 shadow-sm border border-blue-100') 
                     : ''
                 }`}>
                   <Icon className={`w-5 h-5 ${
-                    isActive 
-                      ? (isDark ? 'text-emerald-400' : isWarm ? 'text-[#3E2723]' : 'text-slate-900') 
-                      : (isDark ? 'text-slate-400 group-hover:text-slate-100' : isWarm ? 'text-[#795548] group-hover:text-[#3E2723]' : 'text-slate-500 group-hover:text-slate-800')
+                    isActive && !item.subItems
+                      ? (isDark ? 'text-blue-300' : isWarm ? 'text-[#3E2723]' : 'text-white')
+                      : isActive && item.subItems
+                      ? (isDark ? 'text-blue-400' : isWarm ? 'text-[#3E2723]' : 'text-[#1E3A8A]')
+                      : (isDark ? 'text-slate-400 group-hover:text-slate-100' : isWarm ? 'text-[#795548] group-hover:text-[#3E2723]' : 'text-slate-500 group-hover:text-[#1E3A8A]')
                   } transition-colors`} strokeWidth={isActive ? 2.5 : 2} />
                 </div>
                 
@@ -219,11 +231,11 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
                           key={sub.title}
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => navigate(sub.path)}
+                          onClick={() => safeNavigate(sub.path)}
                           className={`py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                             isSubActive 
-                              ? (isDark ? 'bg-slate-800 text-emerald-400 shadow-sm' : isWarm ? 'bg-[#EADECE] text-[#3E2723] shadow-sm' : 'bg-slate-800 text-white shadow-sm')
-                              : (isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50' : isWarm ? 'text-[#795548] hover:text-[#3E2723] hover:bg-[#F2EAE0]/60' : 'text-slate-500 hover:text-slate-800 hover:bg-white/60')
+                              ? (isDark ? 'bg-blue-900/50 text-blue-300 shadow-sm' : isWarm ? 'bg-[#EADECE] text-[#3E2723] shadow-sm' : 'bg-[#1E3A8A] text-white shadow-sm')
+                              : (isDark ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50' : isWarm ? 'text-[#795548] hover:text-[#3E2723] hover:bg-[#F2EAE0]/60' : 'text-slate-500 hover:text-[#1E3A8A] hover:bg-blue-50/70')
                           }`}
                         >
                           {sub.title}
@@ -242,19 +254,19 @@ export const SidebarProctor: React.FC<SidebarProctorProps> = ({ activePath }) =>
         <motion.div 
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          onClick={() => navigate('/proctor/settings')} 
+          onClick={() => safeNavigate('/proctor/settings')} 
           className={`h-12 w-full rounded-full flex items-center cursor-pointer transition-all duration-300 group relative ${isCollapsed ? 'justify-center' : 'px-1'} ${
             activePath === '/proctor/settings' 
-              ? (isDark ? 'bg-slate-800 text-emerald-400 shadow-sm border border-slate-700/70' : isWarm ? 'bg-[#F2EAE0] text-[#3E2723] shadow-sm border border-[#DDD0BC]' : 'bg-white text-slate-900 shadow-sm border border-white/60') 
-              : (isDark ? 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100' : isWarm ? 'text-[#795548] hover:bg-[#F2EAE0]/60 hover:text-[#3E2723]' : 'text-slate-500 hover:bg-white/40 hover:text-slate-800')
+              ? (isDark ? 'bg-blue-900/50 text-blue-300 shadow-sm border border-blue-700/60' : isWarm ? 'bg-[#F2EAE0] text-[#3E2723] shadow-sm border border-[#DDD0BC]' : 'bg-[#1E3A8A] text-white shadow-md shadow-blue-900/20 border border-[#1E3A8A]') 
+              : (isDark ? 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100' : isWarm ? 'text-[#795548] hover:bg-[#F2EAE0]/60 hover:text-[#3E2723]' : 'text-slate-500 hover:bg-blue-50/70 hover:text-[#1E3A8A]')
           }`}
           title={isEn ? "Settings" : "Pengaturan"}
         >
           <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0">
             <Settings className={`w-5 h-5 ${
               activePath === '/proctor/settings' 
-                ? (isDark ? 'text-emerald-400' : isWarm ? 'text-[#3E2723]' : 'text-slate-900') 
-                : (isDark ? 'text-slate-400 group-hover:text-slate-100' : isWarm ? 'text-[#795548] group-hover:text-[#3E2723]' : 'text-slate-500 group-hover:text-slate-800')
+                ? (isDark ? 'text-blue-300' : isWarm ? 'text-[#3E2723]' : 'text-white') 
+                : (isDark ? 'text-slate-400 group-hover:text-slate-100' : isWarm ? 'text-[#795548] group-hover:text-[#3E2723]' : 'text-slate-500 group-hover:text-[#1E3A8A]')
             }`} strokeWidth={activePath === '/proctor/settings' ? 2.5 : 2} />
           </div>
           <AnimatePresence initial={false}>

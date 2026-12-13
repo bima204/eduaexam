@@ -8,8 +8,8 @@ interface StudentHeaderProps {
 }
 
 export const StudentHeader: React.FC<StudentHeaderProps> = ({ 
-  title = 'STBTOEFL',
-  subtitle = 'Student Portal',
+  title = 'EduA Exam',
+  subtitle = 'Portal Peserta',
   onLogout
 }) => {
   const studentInfoStr = localStorage.getItem('student_info');

@@ -7,10 +7,11 @@ import {
   AlertCircle, ExternalLink, Radio, Laptop, Eye, EyeOff, Download, Users,
   UserX, ShieldCheck, KeyRound, Lock, Unlock, X, Headphones, Music, PlayCircle,
   RotateCcw, Sliders, Palette, Type, LayoutGrid, Sun, Moon, Coffee, Languages, Sparkles,
-  Clock, UserCheck
+  Clock, UserCheck, ChevronDown, ChevronUp, AlertTriangle
 } from 'lucide-react';
 import { SidebarProctor } from '../../components/common/SidebarProctor';
 import { ProctorHeader } from '../../components/proctor/ProctorHeader';
+import { IntegrationApiPanel } from '../../components/proctor/IntegrationApiPanel';
 import api from '../../services/api';
 import { useLanguage } from '../../services/languageContext';
 import { useTheme } from '../../services/themeContext';
@@ -129,6 +130,12 @@ export const SettingsProctor: React.FC = () => {
   const [pingLatency, setPingLatency] = useState<number | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [downloadingBackup, setDownloadingBackup] = useState(false);
+  const [showAdvancedNetwork, setShowAdvancedNetwork] = useState(false);
+
+  // Dirty State Tracker (Unsaved Changes) & Navigation Confirm Modal
+  const [initialSettingsSnapshot, setInitialSettingsSnapshot] = useState<string>('');
+  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<{ type: 'tab' | 'route'; target: string } | null>(null);
 
   const handleDownloadBackup = async () => {
     try {
@@ -187,6 +194,26 @@ export const SettingsProctor: React.FC = () => {
         if (settings.examTheme) setThemeSilent(settings.examTheme as 'light' | 'warm' | 'dark');
         if (settings.showQuestionGrid !== undefined) setShowQuestionGrid(Boolean(settings.showQuestionGrid));
         if (settings.compactView !== undefined) setCompactView(Boolean(settings.compactView));
+
+        // Buat initial snapshot langsung dari data yang baru diambil agar tidak terjadi false positive
+        const loadedSnapshot = JSON.stringify({
+          serverIp: (settings.serverIp || recommendedIp || '127.0.0.1').trim(),
+          serverPort: parseInt(String(settings.serverPort || 5001), 10) || 5001,
+          sebQuitPassword: (settings.sebQuitPassword || 'qwe1234').trim(),
+          toggles: {
+            sebEnabled: Boolean(settings.sebEnabled),
+            blockMultiLogin: settings.blockMultiLogin !== undefined ? Boolean(settings.blockMultiLogin) : true,
+            offlineMode: Boolean(settings.offlineMode),
+            audioAutoPlay: settings.audioAutoPlay !== undefined ? Boolean(settings.audioAutoPlay) : true,
+            strictOnePlay: settings.strictOnePlay !== undefined ? Boolean(settings.strictOnePlay) : true,
+            requireAudioCheck: settings.requireAudioCheck !== undefined ? Boolean(settings.requireAudioCheck) : true,
+            preloadAllAudio: settings.preloadAllAudio !== undefined ? Boolean(settings.preloadAllAudio) : true,
+          },
+          examFontSize: settings.examFontSize || examFontSize,
+          showQuestionGrid: settings.showQuestionGrid !== undefined ? Boolean(settings.showQuestionGrid) : true,
+          compactView: settings.compactView !== undefined ? Boolean(settings.compactView) : false,
+        });
+        setInitialSettingsSnapshot(loadedSnapshot);
       }
 
       if (networkInterfaces) {
@@ -200,23 +227,154 @@ export const SettingsProctor: React.FC = () => {
       try {
         const pubRes = await api.get('/system/public-config');
         if (pubRes.data) {
-          setServerIp(pubRes.data.serverIp || '127.0.0.1');
-          setServerPort(pubRes.data.serverPort || 5001);
-          setToggles(prev => ({
-            ...prev,
-            offlineMode: Boolean(pubRes.data.offlineMode),
+          const loadedIp = pubRes.data.serverIp || '127.0.0.1';
+          const loadedPort = pubRes.data.serverPort || 5001;
+          setServerIp(loadedIp);
+          setServerPort(loadedPort);
+          const loadedToggles = {
             sebEnabled: Boolean(pubRes.data.sebEnabled),
+            autoScore: false,
+            blockMultiLogin: true,
+            offlineMode: Boolean(pubRes.data.offlineMode),
             audioAutoPlay: pubRes.data.audioAutoPlay !== undefined ? Boolean(pubRes.data.audioAutoPlay) : true,
             strictOnePlay: pubRes.data.strictOnePlay !== undefined ? Boolean(pubRes.data.strictOnePlay) : true,
             requireAudioCheck: pubRes.data.requireAudioCheck !== undefined ? Boolean(pubRes.data.requireAudioCheck) : true,
             preloadAllAudio: pubRes.data.preloadAllAudio !== undefined ? Boolean(pubRes.data.preloadAllAudio) : true,
-          }));
+          };
+          setToggles(loadedToggles);
+
+          const fallbackSnapshot = JSON.stringify({
+            serverIp: loadedIp.trim(),
+            serverPort: parseInt(String(loadedPort), 10) || 5001,
+            sebQuitPassword: sebQuitPassword.trim(),
+            toggles: {
+              sebEnabled: loadedToggles.sebEnabled,
+              blockMultiLogin: loadedToggles.blockMultiLogin,
+              offlineMode: loadedToggles.offlineMode,
+              audioAutoPlay: loadedToggles.audioAutoPlay,
+              strictOnePlay: loadedToggles.strictOnePlay,
+              requireAudioCheck: loadedToggles.requireAudioCheck,
+              preloadAllAudio: loadedToggles.preloadAllAudio,
+            },
+            examFontSize,
+            showQuestionGrid: Boolean(showQuestionGrid),
+            compactView: Boolean(compactView),
+          });
+          setInitialSettingsSnapshot(fallbackSnapshot);
         }
       } catch (e) {
         // Fallback catch
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Helper untuk membuat perbandingan apakah pengaturan sudah diubah dari server
+  const buildCurrentSnapshot = () => JSON.stringify({
+    serverIp: serverIp.trim(),
+    serverPort: parseInt(String(serverPort), 10) || 5001,
+    sebQuitPassword: sebQuitPassword.trim(),
+    toggles: {
+      sebEnabled: Boolean(toggles.sebEnabled),
+      blockMultiLogin: Boolean(toggles.blockMultiLogin),
+      offlineMode: Boolean(toggles.offlineMode),
+      audioAutoPlay: Boolean(toggles.audioAutoPlay),
+      strictOnePlay: Boolean(toggles.strictOnePlay),
+      requireAudioCheck: Boolean(toggles.requireAudioCheck),
+      preloadAllAudio: Boolean(toggles.preloadAllAudio),
+    },
+    examFontSize,
+    showQuestionGrid: Boolean(showQuestionGrid),
+    compactView: Boolean(compactView),
+  });
+
+  const currentSettingsSnapshot = buildCurrentSnapshot();
+
+  const hasUnsavedChanges = initialSettingsSnapshot !== '' && initialSettingsSnapshot !== currentSettingsSnapshot;
+
+  // Warning browser jika user menutup tab atau refresh saat ada perubahan belum tersimpan
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  const handleTabChange = (targetTab: string) => {
+    if (hasUnsavedChanges && targetTab !== activeTab) {
+      setPendingNavigation({ type: 'tab', target: targetTab });
+      setShowUnsavedModal(true);
+    } else {
+      setActiveTab(targetTab);
+      setSaveStatus(null);
+    }
+  };
+
+  const handleSidebarNavigate = (path: string, proceed: () => void) => {
+    if (hasUnsavedChanges) {
+      setPendingNavigation({ type: 'route', target: path });
+      setShowUnsavedModal(true);
+    } else {
+      proceed();
+    }
+  };
+
+  const handleDiscardAndProceed = () => {
+    // Kembalikan ke snapshot semula
+    try {
+      if (initialSettingsSnapshot) {
+        const parsed = JSON.parse(initialSettingsSnapshot);
+        setServerIp(parsed.serverIp);
+        setServerPort(parsed.serverPort);
+        if (parsed.sebQuitPassword !== undefined) {
+          setSebQuitPassword(parsed.sebQuitPassword);
+        }
+        if (parsed.toggles) {
+          setToggles(prev => ({ ...prev, ...parsed.toggles }));
+        }
+        if (parsed.examFontSize) {
+          setExamFontSize(parsed.examFontSize);
+        }
+        if (parsed.showQuestionGrid !== undefined) {
+          setShowQuestionGrid(parsed.showQuestionGrid);
+        }
+        if (parsed.compactView !== undefined) {
+          setCompactView(parsed.compactView);
+        }
+      }
+    } catch (e) {
+      // Ignored
+    }
+
+    setShowUnsavedModal(false);
+
+    if (pendingNavigation) {
+      if (pendingNavigation.type === 'tab') {
+        setActiveTab(pendingNavigation.target);
+        setSaveStatus(null);
+      } else if (pendingNavigation.type === 'route') {
+        navigate(pendingNavigation.target);
+      }
+      setPendingNavigation(null);
+    }
+  };
+
+  const handleSaveAndProceed = async () => {
+    const success = await handleSaveSettings();
+    setShowUnsavedModal(false);
+
+    if (pendingNavigation) {
+      if (pendingNavigation.type === 'tab') {
+        setActiveTab(pendingNavigation.target);
+      } else if (pendingNavigation.type === 'route') {
+        navigate(pendingNavigation.target);
+      }
+      setPendingNavigation(null);
     }
   };
 
@@ -273,11 +431,13 @@ export const SettingsProctor: React.FC = () => {
         localStorage.setItem('stbtoefl_lang', language);
         localStorage.setItem('stbtoefl_font_size', examFontSize);
         localStorage.setItem('stbtoefl_theme', examTheme);
+        setInitialSettingsSnapshot(buildCurrentSnapshot());
         setSaveStatus({
           type: 'success',
           message: t('saveSuccessToast')
         });
       } else {
+        setInitialSettingsSnapshot(buildCurrentSnapshot());
         setSaveStatus({
           type: 'success',
           message: t('saveSuccessToast')
@@ -285,12 +445,14 @@ export const SettingsProctor: React.FC = () => {
       }
 
       setTimeout(() => setSaveStatus(null), 4000);
+      return true;
     } catch (err: any) {
       console.error('[SAVE SETTINGS ERROR]', err);
       setSaveStatus({
         type: 'error',
         message: err.response?.data?.message || t('saveErrorToast')
       });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -389,11 +551,12 @@ export const SettingsProctor: React.FC = () => {
     { id: 'security', icon: Shield, label: t('tabSecurity') },
     { id: 'audio', icon: Volume2, label: t('tabAudio') },
     { id: 'ui', icon: Globe, label: t('tabUi') },
+    { id: 'integration', icon: KeyRound, label: isEn ? 'API Integration' : 'Integrasi API' },
   ];
 
   return (
-    <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
-      <SidebarProctor activePath="/proctor/settings" />
+    <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
+      <SidebarProctor activePath="/proctor/settings" onNavigateInterceptor={handleSidebarNavigate} />
 
       <div className="flex-1 flex flex-col gap-6 max-w-[1400px] mx-auto w-full overflow-hidden relative z-10">
         <ProctorHeader />
@@ -411,13 +574,10 @@ export const SettingsProctor: React.FC = () => {
             {tabs.map((tab) => (
               <button 
                 key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSaveStatus(null);
-                }}
+                onClick={() => handleTabChange(tab.id)}
                 className={`flex items-center gap-4 px-6 py-4 rounded-[1.5rem] font-bold text-sm transition-all duration-300 ${activeTab === tab.id ? 'bg-white/50 backdrop-blur-md text-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50' : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 border border-transparent'}`}
               >
-                <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? 'text-emerald-500' : ''}`} />
+                <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? 'text-blue-600' : ''}`} />
                 {tab.label}
               </button>
             ))}
@@ -439,12 +599,12 @@ export const SettingsProctor: React.FC = () => {
                       exit={{ opacity: 0, y: -10, scale: 0.98 }}
                       className={`mb-6 p-4 rounded-2xl flex items-center gap-3 backdrop-blur-md border ${
                         saveStatus.type === 'success'
-                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-900'
+                          ? 'bg-blue-600/15 border-blue-600/30 text-blue-950'
                           : 'bg-rose-500/15 border-rose-500/30 text-rose-900'
                       }`}
                     >
                       {saveStatus.type === 'success' ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-5 h-5 text-blue-700 shrink-0" />
                       ) : (
                         <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
                       )}
@@ -482,13 +642,13 @@ export const SettingsProctor: React.FC = () => {
                               className="w-full h-full object-cover" 
                             />
                           </div>
-                          <span className="absolute bottom-1 right-1 w-5 h-5 bg-emerald-500 border-2 border-white rounded-full shadow-sm" title="Online & Terverifikasi" />
+                          <span className="absolute bottom-1 right-1 w-5 h-5 bg-blue-600 border-2 border-white rounded-full shadow-sm" title="Online & Terverifikasi" />
                         </div>
 
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center gap-2">
                             <h4 className="text-xl font-bold text-slate-800">{proctorInfo?.nama_lengkap || 'Dosen Pengawas Utama'}</h4>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
                               Verified Proctor
                             </span>
                           </div>
@@ -496,7 +656,7 @@ export const SettingsProctor: React.FC = () => {
                             NIP / Username Login: <strong className="text-slate-700">{proctorInfo?.nomor_induk || proctorInfo?.username || 'admin'}</strong>
                           </p>
                           <p className="text-xs text-slate-500">
-                            Hak Akses: <span className="font-semibold text-teal-700">Chief Proctor (Pengawas Utama Ruang CBT)</span>
+                            Hak Akses: <span className="font-semibold text-blue-800">Chief Proctor (Pengawas Utama Ruang CBT)</span>
                           </p>
                         </div>
                       </div>
@@ -511,14 +671,14 @@ export const SettingsProctor: React.FC = () => {
                             value={proctorNameInput} 
                             onChange={(e) => setProctorNameInput(e.target.value)}
                             placeholder="Contoh: Dosen Pengawas Utama, M.Kom"
-                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/80 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/80 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/30"
                           />
                         </div>
                         <div className="flex items-end">
                           <button
                             type="button"
                             onClick={handleSaveProfile}
-                            className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full sm:w-auto px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <Save className="w-4 h-4" />
                             Simpan Perubahan Nama
@@ -530,7 +690,7 @@ export const SettingsProctor: React.FC = () => {
                     {/* Section 2: Data Koneksi LAN & Jam Server (Yang sebelumnya di headbar) */}
                     <div className="p-6 md:p-8 bg-white/60 border border-white/50 rounded-3xl shadow-sm space-y-6">
                       <div className="flex items-center gap-2">
-                        <Wifi className="w-5 h-5 text-emerald-600" />
+                        <Wifi className="w-5 h-5 text-blue-700" />
                         <h4 className="text-lg font-bold text-slate-800">
                           {isEn ? 'Active Network & System Parameters' : 'Parameter Jaringan LAN & Waktu Server'}
                         </h4>
@@ -547,10 +707,10 @@ export const SettingsProctor: React.FC = () => {
                         <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/60 shadow-xs flex flex-col justify-between">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Alamat IP LAN Server</span>
-                            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <div className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold font-mono text-emerald-700">{serverIp}</span>
+                            <span className="text-xl font-bold font-mono text-blue-800">{serverIp}</span>
                             <button
                               type="button"
                               onClick={() => {
@@ -561,7 +721,7 @@ export const SettingsProctor: React.FC = () => {
                               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                               title="Salin IP"
                             >
-                              {copiedUrl ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                              {copiedUrl ? <Check className="w-4 h-4 text-blue-700" /> : <Copy className="w-4 h-4" />}
                             </button>
                           </div>
                           <span className="text-[10px] text-slate-500 mt-2 block">Binding aktif untuk komputer peserta</span>
@@ -571,7 +731,7 @@ export const SettingsProctor: React.FC = () => {
                         <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/60 shadow-xs flex flex-col justify-between">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Port Listening CBT</span>
-                            <Server className="w-4 h-4 text-teal-600" />
+                            <Server className="w-4 h-4 text-blue-700" />
                           </div>
                           <div>
                             <span className="text-xl font-bold font-mono text-slate-800">:{serverPort}</span>
@@ -598,10 +758,10 @@ export const SettingsProctor: React.FC = () => {
                       </div>
 
                       {/* URL Akses Peserta Banner */}
-                      <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
-                          <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Tautan Masuk Ujian Peserta:</span>
-                          <p className="text-sm font-mono font-bold text-emerald-900 break-all">
+                          <span className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">Tautan Masuk Ujian Peserta:</span>
+                          <p className="text-sm font-mono font-bold text-blue-950 break-all">
                             http://{serverIp}:{serverPort}/student/login
                           </p>
                         </div>
@@ -613,7 +773,7 @@ export const SettingsProctor: React.FC = () => {
                               setCopiedUrl(true);
                               setTimeout(() => setCopiedUrl(false), 2000);
                             }}
-                            className="px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                            className="px-4 py-2 rounded-xl text-xs font-bold bg-white text-blue-800 hover:bg-blue-700 hover:text-white border border-blue-200 shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                           >
                             {copiedUrl ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                             {copiedUrl ? 'Tersalin' : 'Salin URL Ujian'}
@@ -629,7 +789,7 @@ export const SettingsProctor: React.FC = () => {
                         onClick={() => setActiveTab('server')}
                         className="p-5 rounded-2xl bg-white/60 hover:bg-white border border-white/60 text-left transition-all shadow-xs cursor-pointer group"
                       >
-                        <Server className="w-5 h-5 text-teal-600 mb-2 group-hover:scale-110 transition-transform" />
+                        <Server className="w-5 h-5 text-blue-700 mb-2 group-hover:scale-110 transition-transform" />
                         <h5 className="font-bold text-sm text-slate-800">Sistem & Jaringan</h5>
                         <p className="text-xs text-slate-500 mt-1">Konfigurasi adapter LAN, mode offline, dan ping server.</p>
                       </button>
@@ -639,7 +799,7 @@ export const SettingsProctor: React.FC = () => {
                         onClick={() => setActiveTab('ui')}
                         className="p-5 rounded-2xl bg-white/60 hover:bg-white border border-white/60 text-left transition-all shadow-xs cursor-pointer group"
                       >
-                        <Palette className="w-5 h-5 text-emerald-600 mb-2 group-hover:scale-110 transition-transform" />
+                        <Palette className="w-5 h-5 text-blue-700 mb-2 group-hover:scale-110 transition-transform" />
                         <h5 className="font-bold text-sm text-slate-800">Tampilan & Tema Layar</h5>
                         <p className="text-xs text-slate-500 mt-1">Ganti tema Eye-Care (Terang, Sepia, Gelap) & bahasa.</p>
                       </button>
@@ -678,113 +838,160 @@ export const SettingsProctor: React.FC = () => {
 
                     <div className="space-y-6">
                       
-                      {/* Alamat IP LAN Card */}
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between">
-                          <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <Wifi className="w-4 h-4 text-emerald-600" />
-                            {t('lanIpLabel')}
-                          </label>
-                          <span className="text-xs text-slate-500 font-medium">{t('lanIpSub')}</span>
-                        </div>
-                        
-                        <input 
-                          type="text" 
-                          value={serverIp}
-                          onChange={(e) => setServerIp(e.target.value)}
-                          placeholder="e.g. 192.168.1.100"
-                          className="bg-white/70 border border-white/60 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white backdrop-blur-md transition-all font-mono text-base shadow-sm font-semibold" 
-                        />
+                      {/* Kartu Utama Akses Ujian Peserta */}
+                      <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-600/10 via-blue-600/5 to-white/80 border border-blue-600/20 shadow-sm backdrop-blur-md">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                          <div className="flex items-start gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-600/30 flex items-center justify-center text-blue-800 shrink-0 shadow-sm mt-0.5">
+                              <Laptop className="w-6 h-6" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs uppercase font-extrabold tracking-wider text-blue-900">
+                                  Tautan Akses Ujian Peserta
+                                </span>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600/20 text-blue-900 border border-blue-600/30">
+                                  Aktif
+                                </span>
+                              </div>
+                              <p className="text-xl sm:text-2xl font-mono font-black text-slate-800 tracking-tight select-all">
+                                {examUrl}
+                              </p>
+                              <p className="text-xs text-slate-500 mt-1">
+                                Bagikan tautan ini kepada peserta ujian atau gunakan di Safe Exam Browser (SEB).
+                              </p>
+                            </div>
+                          </div>
 
-                        {/* Network Interface Chips */}
-                        {networkInterfaces.length > 0 && (
-                          <div className="mt-1 flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-slate-500 font-medium">{t('autoInterfaceLabel')}</span>
-                            {networkInterfaces.map((iface, idx) => (
+                          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={handleCopyUrl}
+                              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                            >
+                              {copiedUrl ? <Check className="w-4 h-4 text-blue-700" /> : <Copy className="w-4 h-4" />}
+                              {copiedUrl ? t('copied') : t('copyUrl')}
+                            </button>
+
+                            <a
+                              href={examUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition-all shadow-md shadow-blue-700/20 active:scale-95 cursor-pointer"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                              Buka Portal
+                            </a>
+
+                            <button
+                              type="button"
+                              onClick={handlePingTest}
+                              disabled={isPinging}
+                              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-blue-600/10 border border-blue-600/25 hover:bg-blue-600/20 text-blue-900 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                            >
+                              <Activity className={`w-3.5 h-3.5 text-blue-700 ${isPinging ? 'animate-pulse' : ''}`} />
+                              {isPinging ? t('pinging') : pingLatency !== null ? `${pingLatency} ms` : t('pingTest')}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Pilihan Cepat Interface / IP LAN */}
+                        <div className="mt-5 pt-4 border-t border-blue-600/15 flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                            <Wifi className="w-3.5 h-3.5 text-blue-700" />
+                            Pilih Jaringan / IP:
+                          </span>
+                          {networkInterfaces.length > 0 ? (
+                            networkInterfaces.map((iface, idx) => (
                               <button
                                 key={`${iface.name}-${idx}`}
                                 type="button"
                                 onClick={() => setServerIp(iface.address)}
-                                className={`text-xs px-2.5 py-1 rounded-lg border font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
+                                className={`text-xs px-3 py-1.5 rounded-xl border font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
                                   serverIp === iface.address
-                                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-800 font-bold'
-                                    : 'bg-white/40 border-white/60 text-slate-600 hover:bg-white hover:text-slate-800'
+                                    ? 'bg-blue-700 text-white font-bold border-blue-700 shadow-sm'
+                                    : 'bg-white/80 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300'
                                 }`}
                               >
-                                {iface.type === 'wifi' ? <Wifi className="w-3 h-3 text-emerald-600" /> : <Radio className="w-3 h-3 text-slate-500" />}
+                                {iface.type === 'wifi' ? (
+                                  <Wifi className={`w-3 h-3 ${serverIp === iface.address ? 'text-white' : 'text-blue-700'}`} />
+                                ) : (
+                                  <Radio className={`w-3 h-3 ${serverIp === iface.address ? 'text-white' : 'text-slate-500'}`} />
+                                )}
                                 <span>{iface.name}:</span>
                                 <span>{iface.address}</span>
                               </button>
-                            ))}
-                          </div>
-                        )}
+                            ))
+                          ) : (
+                            <span className="text-xs font-mono text-slate-500">{serverIp}</span>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Port Server Node.js */}
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between">
-                          <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <Server className="w-4 h-4 text-emerald-600" />
-                            {t('serverPortLabel')}
-                          </label>
-                          <span className="text-xs text-slate-500 font-medium">{t('serverPortSub')}</span>
-                        </div>
-                        <input 
-                          type="number" 
-                          value={serverPort}
-                          onChange={(e) => setServerPort(e.target.value)}
-                          placeholder="5001"
-                          className="bg-white/70 border border-white/60 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white backdrop-blur-md transition-all font-mono text-base shadow-sm font-semibold" 
-                        />
-                      </div>
-
-                      {/* Live CBT Exam URL Banner */}
-                      <div className="p-5 rounded-2xl bg-white/70 border border-white/60 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shrink-0">
-                            <Laptop className="w-5 h-5" />
+                      {/* Pengaturan Lanjutan (Collapsible untuk Port & Custom IP) */}
+                      <div className="bg-white/50 border border-white/60 rounded-2xl overflow-hidden shadow-sm transition-all">
+                        <button
+                          type="button"
+                          onClick={() => setShowAdvancedNetwork(!showAdvancedNetwork)}
+                          className="w-full flex items-center justify-between p-4 px-5 text-left hover:bg-white/40 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Settings className="w-4 h-4 text-slate-500" />
+                            <span className="text-xs font-bold text-slate-700">Pengaturan Lanjutan (IP Manual & Port Server)</span>
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              (Port: {serverPort}, Client Port: {clientPort})
+                            </span>
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="text-xs uppercase tracking-wider font-bold text-slate-500">{t('examUrlLabel')}</p>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
-                                Port Web: {clientPort}
-                              </span>
-                            </div>
-                            <p className="text-base font-mono font-bold text-slate-800 tracking-tight select-all">{examUrl}</p>
-                          </div>
-                        </div>
+                          {showAdvancedNetwork ? (
+                            <ChevronUp className="w-4 h-4 text-slate-500" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-slate-500" />
+                          )}
+                        </button>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={handleCopyUrl}
-                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
-                          >
-                            {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                            {copiedUrl ? t('copied') : t('copyUrl')}
-                          </button>
+                        <AnimatePresence>
+                          {showAdvancedNetwork && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="border-t border-slate-100 p-5 bg-white/40 space-y-4"
+                            >
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="flex flex-col gap-1.5">
+                                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <Wifi className="w-3.5 h-3.5 text-blue-700" />
+                                    Custom Alamat IP LAN
+                                  </label>
+                                  <input 
+                                    type="text" 
+                                    value={serverIp}
+                                    onChange={(e) => setServerIp(e.target.value)}
+                                    placeholder="e.g. 192.168.1.100"
+                                    className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all shadow-sm" 
+                                  />
+                                  <p className="text-[11px] text-slate-400">Ubah manual jika server berada di balik IP alias atau load balancer.</p>
+                                </div>
 
-                          <a
-                            href={examUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500/10 border border-teal-500/30 hover:bg-teal-500/20 text-teal-800 text-xs font-bold transition-all active:scale-95"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 text-teal-600" />
-                            Buka Portal
-                          </a>
-
-                          <button
-                            type="button"
-                            onClick={handlePingTest}
-                            disabled={isPinging}
-                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500/25 text-emerald-800 text-xs font-bold transition-all active:scale-95 cursor-pointer"
-                          >
-                            <Activity className={`w-3.5 h-3.5 text-emerald-600 ${isPinging ? 'animate-pulse' : ''}`} />
-                            {isPinging ? t('pinging') : pingLatency !== null ? `${pingLatency} ms` : t('pingTest')}
-                          </button>
-                        </div>
+                                <div className="flex flex-col gap-1.5">
+                                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <Server className="w-3.5 h-3.5 text-blue-700" />
+                                    Port Server Backend (Node.js API)
+                                  </label>
+                                  <input 
+                                    type="number" 
+                                    value={serverPort}
+                                    onChange={(e) => setServerPort(e.target.value)}
+                                    placeholder="5001"
+                                    className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all shadow-sm" 
+                                  />
+                                  <p className="text-[11px] text-slate-400">Default Express.js: 5001. Jarang perlu diubah.</p>
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
 
                       {/* Mode Offline Tersendiri Toggle */}
@@ -794,7 +1001,7 @@ export const SettingsProctor: React.FC = () => {
                             <p className="font-bold text-slate-800">{t('offlineModeTitle')}</p>
                             <span className={`text-[10px] uppercase font-black px-2 py-0.5 rounded-full ${
                               toggles.offlineMode 
-                                ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                 : 'bg-slate-200/60 text-slate-500'
                             }`}>
                               {toggles.offlineMode ? t('statusActive') : t('statusInactive')}
@@ -811,7 +1018,7 @@ export const SettingsProctor: React.FC = () => {
                           title="Klik untuk mengaktifkan/menonaktifkan mode offline"
                         >
                           {toggles.offlineMode ? (
-                            <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                            <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                           ) : (
                             <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                           )}
@@ -844,9 +1051,9 @@ export const SettingsProctor: React.FC = () => {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-white/60 border border-white/50 rounded-2xl gap-4 transition-all hover:bg-white/70">
                         <div className="pr-4">
                           <div className="flex items-center gap-2">
-                            <HardDrive className="w-5 h-5 text-emerald-600" />
+                            <HardDrive className="w-5 h-5 text-blue-700" />
                             <p className="font-bold text-slate-800">Cadangan Basis Data (Database Backup)</p>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-800 border border-blue-600/30">
                               SQL Dump
                             </span>
                           </div>
@@ -858,7 +1065,7 @@ export const SettingsProctor: React.FC = () => {
                           type="button"
                           onClick={handleDownloadBackup}
                           disabled={downloadingBackup}
-                          className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer shrink-0"
+                          className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition-all shadow-md shadow-blue-700/20 active:scale-95 cursor-pointer shrink-0"
                         >
                           <Download className="w-4 h-4" />
                           <span>{downloadingBackup ? 'Mengunduh...' : 'Unduh Backup (.sql)'}</span>
@@ -871,7 +1078,7 @@ export const SettingsProctor: React.FC = () => {
                           type="button"
                           onClick={handleSaveSettings}
                           disabled={saving}
-                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-[0_8px_20px_rgb(16,185,129,0.25)] transition-all duration-200 active:scale-98 disabled:opacity-60 cursor-pointer"
+                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm edua-btn-primary text-white active:scale-98 disabled:opacity-60 cursor-pointer"
                         >
                           {saving ? (
                             <>
@@ -909,7 +1116,7 @@ export const SettingsProctor: React.FC = () => {
                         }}
                         className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/70 border border-white/60 hover:bg-white text-slate-800 transition-all shadow-sm cursor-pointer active:scale-95"
                       >
-                        <Users className="w-4 h-4 text-emerald-600" />
+                        <Users className="w-4 h-4 text-blue-700" />
                         {t('monitorSessionsBtn')}
                       </button>
                     </div>
@@ -921,12 +1128,12 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                              <ShieldCheck className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('sebTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.sebEnabled 
                                   ? 'bg-rose-500/20 text-rose-700 border border-rose-500/30' 
-                                  : 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30'
+                                  : 'bg-blue-600/15 text-blue-800 border border-blue-600/30'
                               }`}>
                                 {toggles.sebEnabled ? t('sebStrictBadge') : t('sebFlexibleBadge')}
                               </span>
@@ -943,7 +1150,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan kewajiban SEB"
                           >
                             {toggles.sebEnabled ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -966,11 +1173,11 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <Lock className="w-5 h-5 text-emerald-600" />
+                              <Lock className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('multiLoginTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.blockMultiLogin 
-                                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                  ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                   : 'bg-slate-200 text-slate-600'
                               }`}>
                                 {toggles.blockMultiLogin ? t('multiLoginActiveBadge') : t('multiLoginDisabledBadge')}
@@ -988,7 +1195,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan blokir multi-login"
                           >
                             {toggles.blockMultiLogin ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1001,7 +1208,7 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex flex-col gap-2">
                           <div className="flex items-center justify-between">
                             <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                              <KeyRound className="w-4 h-4 text-emerald-600" />
+                              <KeyRound className="w-4 h-4 text-blue-700" />
                               {t('quitPasswordTitle')}
                             </label>
                             <span className="text-xs text-slate-500 font-medium">{t('quitPasswordSub')}</span>
@@ -1013,7 +1220,7 @@ export const SettingsProctor: React.FC = () => {
                               value={sebQuitPassword}
                               onChange={(e) => setSebQuitPassword(e.target.value)}
                               placeholder={t('quitPasswordPlaceholder')}
-                              className="w-full bg-white/80 border border-white/60 rounded-xl px-4 py-3.5 pr-28 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white backdrop-blur-md transition-all font-mono font-bold tracking-wider text-base shadow-sm" 
+                              className="w-full bg-white/80 border border-white/60 rounded-xl px-4 py-3.5 pr-28 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white backdrop-blur-md transition-all font-mono font-bold tracking-wider text-base shadow-sm" 
                             />
                             
                             <div className="absolute right-2 flex items-center gap-1">
@@ -1032,7 +1239,7 @@ export const SettingsProctor: React.FC = () => {
                                 className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100/80 transition-all cursor-pointer"
                                 title="Salin password ke clipboard"
                               >
-                                {copiedPassword ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                                {copiedPassword ? <Check className="w-4 h-4 text-blue-700" /> : <Copy className="w-4 h-4" />}
                               </button>
                             </div>
                           </div>
@@ -1052,9 +1259,9 @@ export const SettingsProctor: React.FC = () => {
                           <button
                             type="button"
                             onClick={handleDownloadSebConfig}
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 hover:bg-emerald-500/25 transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
+                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600/15 border border-blue-600/30 text-blue-900 hover:bg-blue-600/25 transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
                           >
-                            <Download className="w-4 h-4 text-emerald-600" />
+                            <Download className="w-4 h-4 text-blue-700" />
                             {t('downloadSebBtn')}
                           </button>
                         </div>
@@ -1066,7 +1273,7 @@ export const SettingsProctor: React.FC = () => {
                           type="button"
                           onClick={handleSaveSettings}
                           disabled={saving}
-                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-[0_8px_20px_rgb(16,185,129,0.25)] transition-all duration-200 active:scale-98 disabled:opacity-60 cursor-pointer"
+                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm edua-btn-primary text-white active:scale-98 disabled:opacity-60 cursor-pointer"
                         >
                           {saving ? (
                             <>
@@ -1100,7 +1307,7 @@ export const SettingsProctor: React.FC = () => {
                         onClick={() => navigate('/proctor/audio')}
                         className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/70 border border-white/60 hover:bg-white text-slate-800 transition-all shadow-sm cursor-pointer active:scale-95"
                       >
-                        <Music className="w-4 h-4 text-emerald-600" />
+                        <Music className="w-4 h-4 text-blue-700" />
                         {t('openAudioBankBtn')}
                       </button>
                     </div>
@@ -1112,11 +1319,11 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <PlayCircle className="w-5 h-5 text-emerald-600" />
+                              <PlayCircle className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('autoPlayTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.audioAutoPlay 
-                                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                  ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                   : 'bg-slate-200 text-slate-600'
                               }`}>
                                 {toggles.audioAutoPlay ? t('autoPlayActiveBadge') : t('autoPlayManualBadge')}
@@ -1134,7 +1341,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan auto-play"
                           >
                             {toggles.audioAutoPlay ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1147,11 +1354,11 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <RotateCcw className="w-5 h-5 text-emerald-600" />
+                              <RotateCcw className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('strictOnePlayTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.strictOnePlay 
-                                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                  ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                   : 'bg-amber-500/20 text-amber-700 border border-amber-500/30'
                               }`}>
                                 {toggles.strictOnePlay ? t('strictOnePlayStrictBadge') : t('strictOnePlaySimBadge')}
@@ -1169,7 +1376,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan batas pemutaran 1x"
                           >
                             {toggles.strictOnePlay ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1182,11 +1389,11 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <Headphones className="w-5 h-5 text-emerald-600" />
+                              <Headphones className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('requireAudioCheckTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.requireAudioCheck 
-                                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                  ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                   : 'bg-slate-200 text-slate-600'
                               }`}>
                                 {toggles.requireAudioCheck ? t('requireAudioCheckActiveBadge') : t('requireAudioCheckBypassBadge')}
@@ -1204,7 +1411,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan audio check wajib"
                           >
                             {toggles.requireAudioCheck ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1217,11 +1424,11 @@ export const SettingsProctor: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="pr-4">
                             <div className="flex items-center gap-2">
-                              <Sliders className="w-5 h-5 text-emerald-600" />
+                              <Sliders className="w-5 h-5 text-blue-700" />
                               <p className="font-bold text-slate-800">{t('preloadAudioTitle')}</p>
                               <span className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full ${
                                 toggles.preloadAllAudio 
-                                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' 
+                                  ? 'bg-blue-600/20 text-blue-800 border border-blue-600/30' 
                                   : 'bg-slate-200 text-slate-600'
                               }`}>
                                 {toggles.preloadAllAudio ? t('preloadAudioActiveBadge') : t('preloadAudioStreamBadge')}
@@ -1239,7 +1446,7 @@ export const SettingsProctor: React.FC = () => {
                             title="Klik untuk mengaktifkan/menonaktifkan preload audio"
                           >
                             {toggles.preloadAllAudio ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1250,7 +1457,7 @@ export const SettingsProctor: React.FC = () => {
                       {/* BANNER KE KELOLA AUDIO */}
                       <div className="p-5 rounded-2xl bg-white/70 border border-white/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-600/20 flex items-center justify-center text-blue-700 shrink-0">
                             <Volume2 className="w-5 h-5" />
                           </div>
                           <div>
@@ -1275,7 +1482,7 @@ export const SettingsProctor: React.FC = () => {
                           type="button"
                           onClick={handleSaveSettings}
                           disabled={saving}
-                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-[0_8px_20px_rgb(16,185,129,0.25)] transition-all duration-200 active:scale-98 disabled:opacity-60 cursor-pointer"
+                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm edua-btn-primary text-white active:scale-98 disabled:opacity-60 cursor-pointer"
                         >
                           {saving ? (
                             <>
@@ -1308,7 +1515,7 @@ export const SettingsProctor: React.FC = () => {
                       {/* 1. BAHASA SISTEM */}
                       <div className="p-6 bg-white/60 border border-white/50 rounded-2xl space-y-4">
                         <div className="flex items-center gap-2">
-                          <Languages className="w-5 h-5 text-emerald-600" />
+                          <Languages className="w-5 h-5 text-blue-700" />
                           <h4 className="font-bold text-slate-800">{t('langSectionTitle')}</h4>
                         </div>
                         <p className="text-xs text-slate-500">{t('langSectionDesc')}</p>
@@ -1320,7 +1527,7 @@ export const SettingsProctor: React.FC = () => {
                             onClick={() => setLanguage('id')}
                             className={`p-4 rounded-xl border text-left transition-all flex items-start justify-between cursor-pointer ${
                               language === 'id'
-                                ? 'bg-emerald-500/15 border-emerald-500/40 shadow-sm'
+                                ? 'bg-blue-600/15 border-blue-600/40 shadow-sm'
                                 : 'bg-white/40 border-white/60 hover:bg-white hover:border-slate-200'
                             }`}
                           >
@@ -1331,7 +1538,7 @@ export const SettingsProctor: React.FC = () => {
                                 <p className="text-xs text-slate-500 mt-0.5">{t('langIdDesc')}</p>
                               </div>
                             </div>
-                            {language === 'id' && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                            {language === 'id' && <CheckCircle2 className="w-5 h-5 text-blue-700 shrink-0" />}
                           </button>
 
                           {/* English */}
@@ -1340,7 +1547,7 @@ export const SettingsProctor: React.FC = () => {
                             onClick={() => setLanguage('en')}
                             className={`p-4 rounded-xl border text-left transition-all flex items-start justify-between cursor-pointer ${
                               language === 'en'
-                                ? 'bg-emerald-500/15 border-emerald-500/40 shadow-sm'
+                                ? 'bg-blue-600/15 border-blue-600/40 shadow-sm'
                                 : 'bg-white/40 border-white/60 hover:bg-white hover:border-slate-200'
                             }`}
                           >
@@ -1351,7 +1558,7 @@ export const SettingsProctor: React.FC = () => {
                                 <p className="text-xs text-slate-500 mt-0.5">{t('langEnDesc')}</p>
                               </div>
                             </div>
-                            {language === 'en' && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                            {language === 'en' && <CheckCircle2 className="w-5 h-5 text-blue-700 shrink-0" />}
                           </button>
                         </div>
                       </div>
@@ -1360,10 +1567,10 @@ export const SettingsProctor: React.FC = () => {
                       <div className="p-6 bg-white/60 border border-white/50 rounded-2xl space-y-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Type className="w-5 h-5 text-emerald-600" />
+                            <Type className="w-5 h-5 text-blue-700" />
                             <h4 className="font-bold text-slate-800">{t('fontSizeSectionTitle')}</h4>
                           </div>
-                          <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-500/15 px-2.5 py-0.5 rounded-lg">
+                          <span className="text-xs font-mono font-bold text-blue-800 bg-blue-600/15 px-2.5 py-0.5 rounded-lg">
                             {examFontSize === 'normal' ? t('fontNormalTitle') : examFontSize === 'medium' ? t('fontMediumTitle') : t('fontLargeTitle')}
                           </span>
                         </div>
@@ -1381,7 +1588,7 @@ export const SettingsProctor: React.FC = () => {
                               onClick={() => setExamFontSize(f.id as any)}
                               className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                                 examFontSize === f.id
-                                    ? 'bg-emerald-500/15 border-emerald-500/40 font-bold text-emerald-900 shadow-sm'
+                                    ? 'bg-blue-600/15 border-blue-600/40 font-bold text-blue-950 shadow-sm'
                                     : 'bg-white/40 border-white/60 text-slate-700 hover:bg-white'
                               }`}
                             >
@@ -1405,7 +1612,7 @@ export const SettingsProctor: React.FC = () => {
                       {/* 3. TEMA WARNA & KENYAMANAN MATA */}
                       <div className="p-6 bg-white/60 border border-white/50 rounded-2xl space-y-4">
                         <div className="flex items-center gap-2">
-                          <Palette className="w-5 h-5 text-emerald-600" />
+                          <Palette className="w-5 h-5 text-blue-700" />
                           <h4 className="font-bold text-slate-800">{t('themeSectionTitle')}</h4>
                         </div>
                         <p className="text-xs text-slate-500">{t('themeSectionDesc')}</p>
@@ -1417,13 +1624,13 @@ export const SettingsProctor: React.FC = () => {
                             onClick={() => handleThemeChange('light')}
                             className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-28 ${
                               examTheme === 'light'
-                                ? 'bg-white border-emerald-500/60 shadow-md ring-2 ring-emerald-400/40'
+                                ? 'bg-white border-blue-600/60 shadow-md ring-2 ring-blue-400/40'
                                 : 'bg-white/60 border-white/70 hover:bg-white'
                             }`}
                           >
                             <div className="flex items-center justify-between">
                               <Sun className="w-5 h-5 text-amber-500" />
-                              {examTheme === 'light' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+                              {examTheme === 'light' && <CheckCircle2 className="w-4 h-4 text-blue-700" />}
                             </div>
                             <div>
                               <p className="font-bold text-slate-800 text-xs">{t('themeLightTitle')}</p>
@@ -1463,7 +1670,7 @@ export const SettingsProctor: React.FC = () => {
                           >
                             <div className="flex items-center justify-between">
                               <Moon className="w-5 h-5 text-indigo-400" />
-                              {examTheme === 'dark' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                              {examTheme === 'dark' && <CheckCircle2 className="w-4 h-4 text-blue-400" />}
                             </div>
                             <div>
                               <p className="font-bold text-white text-xs">{t('themeDarkTitle')}</p>
@@ -1475,7 +1682,7 @@ export const SettingsProctor: React.FC = () => {
                         {/* Live Mini Preview Box of the Exam Theme */}
                         <div className="pt-2">
                           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                            <Sparkles className="w-3.5 h-3.5 text-blue-700" />
                             Pratinjau Langsung Layar Ujian Peserta ({examTheme === 'warm' ? 'Lembut Mata / Sepia' : examTheme === 'dark' ? 'Redup Malam / Dark' : 'Terang Bersih / Light'}):
                           </p>
 
@@ -1491,7 +1698,7 @@ export const SettingsProctor: React.FC = () => {
                                 examTheme === 'warm'
                                   ? 'text-[#8D5B4C] bg-[#FDFBF7] border-[#8D5B4C]'
                                   : examTheme === 'dark'
-                                  ? 'text-emerald-400 bg-slate-900 border-emerald-500'
+                                  ? 'text-blue-400 bg-slate-900 border-blue-600'
                                   : 'text-[#00a67c] bg-white border-[#00a67c]'
                               }`}>
                                 SOAL NO. 1
@@ -1508,14 +1715,14 @@ export const SettingsProctor: React.FC = () => {
                                 examTheme === 'warm'
                                   ? 'bg-[#ECE2D4] border-[#8D5B4C] text-[#2C1810]'
                                   : examTheme === 'dark'
-                                  ? 'bg-emerald-950/60 border-emerald-500 text-white'
-                                  : 'bg-emerald-50/70 border-[#00a67c] text-slate-900'
+                                  ? 'bg-blue-950/60 border-blue-600 text-white'
+                                  : 'bg-blue-50/70 border-[#00a67c] text-slate-900'
                               }`}>
                                 <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
-                                  examTheme === 'warm' ? 'bg-[#8D5B4C] text-white' : examTheme === 'dark' ? 'bg-emerald-600 text-white' : 'bg-[#00a67c] text-white'
+                                  examTheme === 'warm' ? 'bg-[#8D5B4C] text-white' : examTheme === 'dark' ? 'bg-blue-700 text-white' : 'bg-[#00a67c] text-white'
                                 }`}>A</span>
                                 <span>received</span>
-                                <CheckCircle2 className="w-3.5 h-3.5 ml-auto text-emerald-500" />
+                                <CheckCircle2 className="w-3.5 h-3.5 ml-auto text-blue-600" />
                               </div>
 
                               <div className={`p-2.5 rounded-lg border flex items-center gap-2.5 opacity-80 ${
@@ -1536,7 +1743,7 @@ export const SettingsProctor: React.FC = () => {
                       {/* 4. PREFERENSI NAVIGASI SOAL */}
                       <div className="p-6 bg-white/60 border border-white/50 rounded-2xl space-y-4">
                         <div className="flex items-center gap-2">
-                          <LayoutGrid className="w-5 h-5 text-emerald-600" />
+                          <LayoutGrid className="w-5 h-5 text-blue-700" />
                           <h4 className="font-bold text-slate-800">{t('layoutSectionTitle')}</h4>
                         </div>
                         
@@ -1553,7 +1760,7 @@ export const SettingsProctor: React.FC = () => {
                             className="shrink-0 transition-transform active:scale-95 focus:outline-none cursor-pointer"
                           >
                             {showQuestionGrid ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1573,7 +1780,7 @@ export const SettingsProctor: React.FC = () => {
                             className="shrink-0 transition-transform active:scale-95 focus:outline-none cursor-pointer"
                           >
                             {compactView ? (
-                              <ToggleRight className="w-12 h-12 text-emerald-500 transition-colors" />
+                              <ToggleRight className="w-12 h-12 text-blue-600 transition-colors" />
                             ) : (
                               <ToggleLeft className="w-12 h-12 text-slate-400 hover:text-slate-500 transition-colors" />
                             )}
@@ -1587,7 +1794,7 @@ export const SettingsProctor: React.FC = () => {
                           type="button"
                           onClick={handleSaveSettings}
                           disabled={saving}
-                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-[0_8px_20px_rgb(16,185,129,0.25)] transition-all duration-200 active:scale-98 disabled:opacity-60 cursor-pointer"
+                          className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm edua-btn-primary text-white active:scale-98 disabled:opacity-60 cursor-pointer"
                         >
                           {saving ? (
                             <>
@@ -1606,6 +1813,9 @@ export const SettingsProctor: React.FC = () => {
                     </div>
                   </motion.div>
                 )}
+
+                {/* TAB 5: INTEGRASI API EDUA MANAGEMENT */}
+                {activeTab === 'integration' && <IntegrationApiPanel />}
 
               </div>
             </div>
@@ -1626,7 +1836,7 @@ export const SettingsProctor: React.FC = () => {
             >
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600">
+                  <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-600/20 flex items-center justify-center text-blue-700">
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
@@ -1647,7 +1857,7 @@ export const SettingsProctor: React.FC = () => {
               <div className="flex-1 overflow-y-auto py-4 space-y-3">
                 {loadingSessions ? (
                   <div className="py-12 flex flex-col items-center justify-center text-slate-400">
-                    <RefreshCw className="w-8 h-8 animate-spin mb-3 text-emerald-500" />
+                    <RefreshCw className="w-8 h-8 animate-spin mb-3 text-blue-600" />
                     <p className="text-sm">{t('loadingActiveSessions')}</p>
                   </div>
                 ) : activeSessions.length === 0 ? (
@@ -1665,7 +1875,7 @@ export const SettingsProctor: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-slate-800 text-sm">{session.nomorInduk}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">{t('sessionActiveBadge')}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">{t('sessionActiveBadge')}</span>
                         </div>
                         <p className="text-xs text-slate-500 mt-1">
                           IP: <span className="font-mono font-semibold text-slate-700">{session.ip}</span> • {t('sessionActiveTimeLabel')} {new Date(session.lastSeen).toLocaleTimeString()}
@@ -1712,6 +1922,68 @@ export const SettingsProctor: React.FC = () => {
                 </button>
               </div>
 
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Modal Konfirmasi Perubahan Belum Disimpan */}
+      <AnimatePresence>
+        {showUnsavedModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="bg-white/95 backdrop-blur-xl border border-white/60 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-5"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 shrink-0">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-lg font-bold text-slate-800">Perubahan Belum Disimpan</h4>
+                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Terdapat perubahan pengaturan yang belum Anda simpan. Apakah Anda ingin menyimpan perubahan tersebut sebelum berpindah halaman/tab?
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowUnsavedModal(false)}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDiscardAndProceed}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-all cursor-pointer"
+                >
+                  Buang Perubahan
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveAndProceed}
+                  disabled={saving}
+                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-md shadow-blue-700/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                >
+                  {saving ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Simpan & Lanjutkan</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

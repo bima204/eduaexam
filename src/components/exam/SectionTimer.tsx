@@ -57,8 +57,8 @@ export const SectionTimer: React.FC<SectionTimerProps> = ({
           : theme === 'transparent'
           ? 'bg-transparent text-inherit border-transparent px-0 py-0'
           : isLight
-          ? 'bg-slate-100 text-emerald-700 border-slate-200'
-          : 'bg-emerald-900/40 text-emerald-100 border-emerald-700/50'
+          ? 'bg-slate-100 text-blue-800 border-slate-200'
+          : 'bg-blue-950/40 text-blue-100 border-blue-800/50'
       }`}
     >
       <Clock className="w-4 h-4 shrink-0" />

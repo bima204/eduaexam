@@ -349,3 +349,105 @@ export async function backupDatabase(req, res) {
   }
 }
 
+/**
+ * Helper membaca konfigurasi integrasi aktif (prioritas: system_settings.json -> fallback .env)
+ */
+export function getActiveIntegrationConfig() {
+  const settings = readStoredSettings();
+  const port = parseInt(process.env.PORT || '5002', 10);
+  const apiKey =
+    settings.integrationApiKey ||
+    process.env.EDUA_MGMT_API_KEY ||
+    process.env.EXAM_INTEGRATION_API_KEY ||
+    '';
+  const webhookUrl =
+    settings.integrationWebhookUrl ||
+    process.env.EDUA_MGMT_API_URL ||
+    'http://localhost:5001/api/integration/exam-results';
+  const pullEndpoint = `http://localhost:${port}/api/integration/results`;
+
+  return {
+    apiKey,
+    webhookUrl,
+    pullEndpoint,
+    updatedAt: settings.integrationUpdatedAt || settings.updatedAt || null,
+  };
+}
+
+// GET /api/system/integration
+export async function getIntegrationConfig(req, res) {
+  try {
+    return res.json(getActiveIntegrationConfig());
+  } catch (err) {
+    console.error('[GET INTEGRATION CONFIG ERROR]', err);
+    return res.status(500).json({ message: err.message });
+  }
+}
+
+// POST /api/system/integration
+export async function saveIntegrationConfig(req, res) {
+  try {
+    ensureConfigDir();
+    const { apiKey, webhookUrl } = req.body || {};
+    const current = readStoredSettings();
+
+    const nextApiKey = typeof apiKey === 'string' && apiKey.trim()
+      ? apiKey.trim()
+      : (current.integrationApiKey || process.env.EDUA_MGMT_API_KEY || '');
+    const nextWebhookUrl = typeof webhookUrl === 'string' && webhookUrl.trim()
+      ? webhookUrl.trim()
+      : (current.integrationWebhookUrl || process.env.EDUA_MGMT_API_URL || '');
+
+    if (!nextApiKey) {
+      return res.status(400).json({ message: 'API Key tidak boleh kosong.' });
+    }
+
+    const updated = {
+      ...current,
+      integrationApiKey: nextApiKey,
+      integrationWebhookUrl: nextWebhookUrl,
+      integrationUpdatedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(updated, null, 2), 'utf8');
+
+    return res.json({
+      success: true,
+      message: 'Konfigurasi integrasi API berhasil disimpan dan langsung aktif.',
+      config: getActiveIntegrationConfig(),
+    });
+  } catch (err) {
+    console.error('[SAVE INTEGRATION CONFIG ERROR]', err);
+    return res.status(500).json({ message: err.message });
+  }
+}
+
+// POST /api/system/integration/generate-key
+export async function generateIntegrationApiKey(req, res) {
+  try {
+    ensureConfigDir();
+    const current = readStoredSettings();
+    const newKey = `edua_${crypto.randomBytes(20).toString('hex')}`;
+
+    const updated = {
+      ...current,
+      integrationApiKey: newKey,
+      integrationUpdatedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(updated, null, 2), 'utf8');
+
+    return res.json({
+      success: true,
+      apiKey: newKey,
+      message: 'API Key baru berhasil dibuat dan langsung aktif. Salin ke EduA Management agar tetap terhubung.',
+      config: getActiveIntegrationConfig(),
+    });
+  } catch (err) {
+    console.error('[GENERATE INTEGRATION KEY ERROR]', err);
+    return res.status(500).json({ message: err.message });
+  }
+}
+

@@ -113,7 +113,7 @@ export const StrictAudioPlayer: React.FC<StrictAudioPlayerProps> = ({
     ? 'bg-[#FAF7F0] border-[#E2D9CC] text-[#3E2723]'
     : theme === 'dark'
     ? 'bg-[#1E293B] border-slate-700 text-slate-100'
-    : 'bg-emerald-50 border-emerald-200/90 text-slate-800';
+    : 'bg-blue-50 border-blue-200/90 text-slate-800';
 
   const titleThemeClass = theme === 'dark'
     ? 'text-slate-100'
@@ -147,8 +147,8 @@ export const StrictAudioPlayer: React.FC<StrictAudioPlayerProps> = ({
             !allowReplay && hasPlayed
               ? 'bg-slate-300 text-white cursor-not-allowed'
               : isPlaying
-              ? 'bg-teal-600 text-white animate-pulse shadow-md cursor-not-allowed'
-              : 'bg-teal-600 hover:bg-teal-700 text-white shadow-md cursor-pointer'
+              ? 'bg-blue-700 text-white animate-pulse shadow-md cursor-not-allowed'
+              : 'bg-blue-700 hover:bg-blue-800 text-white shadow-md cursor-pointer'
           }`}
         >
           {!allowReplay && hasPlayed ? (
@@ -168,15 +168,15 @@ export const StrictAudioPlayer: React.FC<StrictAudioPlayerProps> = ({
           </div>
           <p className={`text-xs sm:text-sm mt-0.5 flex items-center gap-2 ${subThemeClass}`}>
             Status: {!allowReplay && (hasPlayed || isAlreadyPlayed) ? 'Selesai diputar (Hanya 1x Putar)' : isPlaying ? `Sedang memutar audio soal ${questionNumber ? `no. ${questionNumber}` : ''}` : allowReplay ? 'Siap diputar (Boleh diulang)' : 'Siap diputar (1x Play)'}
-            <span className="font-mono text-teal-700 font-bold">
+            <span className="font-mono text-blue-800 font-bold">
                • {formatTime(currentTime)} / {formatTime(duration)}
             </span>
             {isPlaying && (
               <span className="flex gap-0.5 items-end h-3 ml-2">
-                <span className="w-1 bg-teal-600 h-1 animate-[bounce_1s_infinite]"></span>
-                <span className="w-1 bg-teal-600 h-3 animate-[bounce_1.2s_infinite]"></span>
-                <span className="w-1 bg-teal-600 h-2 animate-[bounce_0.8s_infinite]"></span>
-                <span className="w-1 bg-teal-600 h-3 animate-[bounce_1.5s_infinite]"></span>
+                <span className="w-1 bg-blue-700 h-1 animate-[bounce_1s_infinite]"></span>
+                <span className="w-1 bg-blue-700 h-3 animate-[bounce_1.2s_infinite]"></span>
+                <span className="w-1 bg-blue-700 h-2 animate-[bounce_0.8s_infinite]"></span>
+                <span className="w-1 bg-blue-700 h-3 animate-[bounce_1.5s_infinite]"></span>
               </span>
             )}
           </p>
@@ -184,7 +184,7 @@ export const StrictAudioPlayer: React.FC<StrictAudioPlayerProps> = ({
       </div>
 
       <div className={`hidden sm:flex items-center gap-2.5 text-xs sm:text-sm font-medium ${subThemeClass}`}>
-        <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700" />
+        <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-blue-800" />
         <span>Volume:</span>
         <input 
           type="range" 
@@ -193,7 +193,7 @@ export const StrictAudioPlayer: React.FC<StrictAudioPlayerProps> = ({
           step="0.05" 
           value={volume} 
           onChange={handleVolumeChange} 
-          className="w-28 sm:w-32 accent-teal-600 cursor-pointer"
+          className="w-28 sm:w-32 accent-blue-700 cursor-pointer"
         />
       </div>
 

@@ -68,7 +68,7 @@ export const ExamCBT: React.FC = () => {
   useEffect(() => {
     api.get('/system/public-config').then((res) => {
       if (res.data) {
-        setExamUiSettings({
+        const cfg = {
           audioAutoPlay: res.data.audioAutoPlay !== undefined ? Boolean(res.data.audioAutoPlay) : true,
           strictOnePlay: res.data.strictOnePlay !== undefined ? Boolean(res.data.strictOnePlay) : true,
           examFontSize: (res.data.examFontSize || 'normal') as any,
@@ -76,9 +76,16 @@ export const ExamCBT: React.FC = () => {
           showQuestionGrid: res.data.showQuestionGrid !== undefined ? Boolean(res.data.showQuestionGrid) : true,
           compactView: res.data.compactView !== undefined ? Boolean(res.data.compactView) : false,
           offlineMode: res.data.offlineMode !== undefined ? Boolean(res.data.offlineMode) : false,
-        });
+        };
+        setExamUiSettings(cfg);
+        localStorage.setItem('stbtoefl_exam_ui_settings', JSON.stringify(cfg));
       }
-    }).catch(() => {});
+    }).catch(() => {
+      try {
+        const cached = localStorage.getItem('stbtoefl_exam_ui_settings');
+        if (cached) setExamUiSettings(JSON.parse(cached));
+      } catch (e) {}
+    });
   }, []);
 
   const loadExamData = useCallback(async () => {
@@ -149,11 +156,30 @@ export const ExamCBT: React.FC = () => {
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
 
+    // Anti-Cheating: Deteksi berpindah tab / jendela aplikasi lain
+    const handleWindowBlur = () => {
+      if (countdown === null && !isSubmitting) {
+        setViolationCount((prev) => {
+          const next = prev + 1;
+          setViolationModalOpen(true);
+          if (next >= MAX_VIOLATIONS) {
+            setTimeout(() => {
+              handleFinalSubmit();
+            }, 2000);
+          }
+          return next;
+        });
+      }
+    };
+
+    window.addEventListener('blur', handleWindowBlur);
+
     return () => {
       window.removeEventListener('popstate', preventBack);
       window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('blur', handleWindowBlur);
     };
-  }, []);
+  }, [countdown, isSubmitting]);
 
   const handleSelectOption = async (optionLetter: string) => {
     if (!currentQuestion) return;
@@ -328,7 +354,7 @@ export const ExamCBT: React.FC = () => {
     ? 'bg-[#EFE8DD] border-[#DDD1C0] text-[#5D4037]'
     : theme === 'dark'
     ? 'bg-[#0F172A] border-slate-700 text-slate-300'
-    : 'bg-emerald-50/80 border-emerald-100 text-emerald-700';
+    : 'bg-blue-50/80 border-blue-100 text-blue-800';
 
   const prevBtnClass = theme === 'warm'
     ? 'bg-[#FAF7F0] text-[#5D4037] border-[#DDD1C0] hover:bg-[#F5EFEB]'
@@ -343,26 +369,26 @@ export const ExamCBT: React.FC = () => {
     : (currentAnswer?.is_flagged ? 'border-[#f59e0b] text-[#f59e0b] bg-amber-50 shadow-xs ring-2 ring-amber-300/40' : 'border-[#f59e0b] text-[#f59e0b] hover:bg-amber-50/60 bg-white shadow-xs');
 
   const finishSectionBtnClass = theme === 'dark'
-    ? 'bg-emerald-950/60 hover:bg-emerald-900/80 border-emerald-700/60 text-emerald-300'
+    ? 'bg-blue-950/60 hover:bg-blue-950/80 border-blue-800/60 text-blue-300'
     : theme === 'warm'
     ? 'bg-[#ECE2D4] hover:bg-[#E2D4C3] border-[#D7C4AF] text-[#6D4C41]'
-    : 'bg-teal-50 hover:bg-teal-100/90 border-teal-200 text-teal-700';
+    : 'bg-blue-50 hover:bg-blue-100/90 border-blue-200 text-blue-800';
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans selection:bg-teal-600 selection:text-white transition-colors duration-200 ${pageThemeClass}`}>
-      {/* Header Matches Proctor Green Design & STIMIK Logo */}
-      <header className="sticky top-0 z-40 bg-teal-700 text-white px-6 py-3.5 flex flex-col md:flex-row items-center justify-between shadow-md gap-4">
+    <div className={`min-h-screen flex flex-col font-sans selection:bg-[#1E3A8A] selection:text-white transition-colors duration-200 ${pageThemeClass}`}>
+      {/* Header EduA Exam Royal Blue */}
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#1a3a8f] to-[#244db8] text-white px-6 py-3.5 flex flex-col md:flex-row items-center justify-between shadow-md shadow-blue-950/20 gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm border border-white/20 overflow-hidden">
-            <img src="/8Tg9xjvN_400x400-removebg-preview.png" alt="Logo STIMIK" className="w-full h-full object-contain" />
+          <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-sm border border-white/30 overflow-hidden">
+            <img src="/logo-edua.png" alt="Logo EduA Indonesia" className="w-full h-full object-contain" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold tracking-widest uppercase">STBTOEFL</span>
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded border border-white/50 tracking-wider">
+            <span className="text-xl font-bold tracking-wide">EduA Exam</span>
+            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-white/15 border border-white/30 tracking-wider">
               SEB LOCKED
             </span>
             {examUiSettings.offlineMode && (
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded border border-teal-300/60 bg-teal-800/80 tracking-wider text-teal-100">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded border border-blue-200/50 bg-blue-950/50 tracking-wider text-blue-100">
                 OFFLINE CACHED
               </span>
             )}
@@ -371,9 +397,9 @@ export const ExamCBT: React.FC = () => {
         
         <div className="flex items-center gap-4">
           <span className="text-sm md:text-base font-medium">{getSectionName(activeSection)}</span>
-          <div className="flex items-center gap-2 border border-teal-400/60 rounded-md px-3 py-1.5 bg-teal-800/40">
+          <div className="flex items-center gap-2 border border-white/30 rounded-md px-3 py-1.5 bg-white/10">
             {/* simple icon */}
-            <svg className="w-4 h-4 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg className="w-4 h-4 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <span className="font-mono font-bold text-lg tracking-wider">
                <SectionTimer
                   durationSeconds={getSectionDuration()}
@@ -391,7 +417,7 @@ export const ExamCBT: React.FC = () => {
             <button
               type="button"
               onClick={() => setManualGridOpen(!manualGridOpen)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold border border-teal-400/50 transition-all cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold border border-blue-400/50 transition-all cursor-pointer shadow-xs"
               title="Buka / Tutup Palet Nomor Soal"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -401,7 +427,7 @@ export const ExamCBT: React.FC = () => {
 
           <div className="hidden md:block">
             <p className="text-sm font-bold">{studentInfo?.nama_lengkap || 'Peserta'}</p>
-            <p className="text-[11px] text-teal-100">
+            <p className="text-[11px] text-blue-100">
               NIM: {studentInfo?.nomor_induk || '21010042'} • Ruang Lab Utama
             </p>
           </div>
@@ -418,7 +444,7 @@ export const ExamCBT: React.FC = () => {
         <main className="flex-1 flex flex-col gap-6 min-w-0 justify-between">
           {questions.length === 0 ? (
             <div className={`text-center py-20 rounded-3xl border p-8 shadow-sm ${sidebarThemeClass}`}>
-              <AlertCircle className="w-12 h-12 text-teal-600 mx-auto mb-4 animate-bounce" />
+              <AlertCircle className="w-12 h-12 text-blue-700 mx-auto mb-4 animate-bounce" />
               <h3 className={`text-lg font-bold ${sidebarTitleClass}`}>Memuat Instrumen Soal Ujian...</h3>
             </div>
           ) : (
@@ -487,7 +513,7 @@ export const ExamCBT: React.FC = () => {
                 {currentIndex < questions.length - 1 ? (
                   <button
                     onClick={() => handleNavigateToQuestion(Math.min(questions.length - 1, currentIndex + 1))}
-                    className="px-6 sm:px-9 py-3 rounded-xl text-sm sm:text-base font-semibold transition-all bg-teal-600 hover:bg-teal-700 text-white shadow-sm hover:shadow cursor-pointer"
+                    className="px-6 sm:px-9 py-3 rounded-xl text-sm sm:text-base font-semibold transition-all bg-blue-700 hover:bg-blue-800 text-white shadow-sm hover:shadow cursor-pointer"
                   >
                     {t('nextQuestionBtn')}
                   </button>
@@ -500,7 +526,7 @@ export const ExamCBT: React.FC = () => {
                       handleNextSection(false);
                     }}
                     disabled={isSubmitting}
-                    className="px-6 sm:px-9 py-3 rounded-xl text-sm sm:text-base font-semibold transition-all bg-teal-600 hover:bg-teal-700 text-white shadow-sm hover:shadow cursor-pointer"
+                    className="px-6 sm:px-9 py-3 rounded-xl text-sm sm:text-base font-semibold transition-all bg-blue-700 hover:bg-blue-800 text-white shadow-sm hover:shadow cursor-pointer"
                   >
                     {t('finishSectionBtn')} →
                   </button>
@@ -522,7 +548,7 @@ export const ExamCBT: React.FC = () => {
                  <div className="flex-1 text-center font-medium opacity-80">{totalQCount - answeredCount} {t('emptyCount')}</div>
               </div>
 
-            <div className="grid grid-cols-5 gap-2 lg:gap-2.5 mb-6 max-h-[500px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-5 gap-2 lg:gap-2.5 mb-6 max-h-[500px] overflow-y-auto p-2 pr-3">
               {questions.map((q, index) => {
                 const ans = userAnswersMap[q.id];
                 const isAnswered = Boolean(ans && ans.jawaban_dipilih);
@@ -538,17 +564,17 @@ export const ExamCBT: React.FC = () => {
                 if (isFlagged) {
                   btnClass = 'bg-amber-500 text-white font-bold border-amber-500 shadow-xs';
                 } else if (isAnswered) {
-                  btnClass = 'bg-teal-600 text-white font-bold border-teal-600 shadow-xs';
+                  btnClass = 'bg-blue-700 text-white font-bold border-blue-700 shadow-xs';
                 }
                 
                 if (isCurrent && !isAnswered && !isFlagged) {
                   btnClass = theme === 'dark'
-                    ? 'bg-[#0F172A] border-2 border-emerald-400 text-emerald-400 font-bold shadow-xs'
+                    ? 'bg-[#0F172A] border-2 border-blue-400 text-blue-400 font-bold shadow-xs'
                     : theme === 'warm'
                     ? 'bg-[#FAF7F0] border-2 border-[#8D5B4C] text-[#8D5B4C] font-bold shadow-xs'
-                    : 'bg-white border-2 border-teal-600 text-teal-700 font-bold shadow-xs';
+                    : 'bg-white border-2 border-blue-700 text-blue-800 font-bold shadow-xs';
                 } else if (isCurrent) {
-                  btnClass += ' ring-2 ring-offset-2 ring-teal-600 font-black scale-105';
+                  btnClass += ' ring-2 ring-offset-2 ring-blue-700 font-black';
                 }
 
                 return (
@@ -591,7 +617,7 @@ export const ExamCBT: React.FC = () => {
       {/* Incomplete Answers Modal */}
       {incompleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-emerald-100 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-blue-100 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
             <div className="w-16 h-16 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mb-6">
               <AlertCircle className="w-8 h-8" />
             </div>
@@ -601,7 +627,7 @@ export const ExamCBT: React.FC = () => {
             </p>
             <button
               onClick={() => setIncompleteModalOpen(false)}
-              className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow-md shadow-teal-700/20 transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md shadow-blue-800/20 transition-all active:scale-[0.98] cursor-pointer"
             >
               {t('backToExamBtn')}
             </button>
@@ -658,10 +684,10 @@ export const ExamCBT: React.FC = () => {
 
       {countdown !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-10 max-w-sm w-full shadow-2xl border border-emerald-100 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl p-10 max-w-sm w-full shadow-2xl border border-blue-100 flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
             <h3 className="text-xl font-bold text-slate-800 mb-2">{t('examPrepTitle')}</h3>
             <p className="text-sm text-slate-500 mb-6">{t('examStartsIn')}</p>
-            <div className="w-24 h-24 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-4xl font-bold tabular-nums">
+            <div className="w-24 h-24 bg-blue-50 text-blue-700 rounded-full flex items-center justify-center text-4xl font-bold tabular-nums">
               {countdown}
             </div>
           </div>
@@ -708,8 +734,8 @@ const QuestionPanelLight: React.FC<QuestionPanelLightProps> = ({
   const badgeTheme = theme === 'warm'
     ? 'text-[#8D5B4C] bg-[#FAF7F0] border-2 border-[#8D5B4C]'
     : theme === 'dark'
-    ? 'text-emerald-400 bg-[#0F172A] border-2 border-emerald-500'
-    : 'text-teal-700 bg-teal-50 border-2 border-teal-600';
+    ? 'text-blue-400 bg-[#0F172A] border-2 border-blue-600'
+    : 'text-blue-800 bg-blue-50 border-2 border-blue-700';
 
   const questionTextClass = fontSize === 'large'
     ? 'text-lg sm:text-xl lg:text-2xl font-semibold leading-relaxed mb-4 lg:mb-6'
@@ -765,16 +791,16 @@ const QuestionPanelLight: React.FC<QuestionPanelLightProps> = ({
             }
           } else if (theme === 'dark') {
             if (isSelected) {
-              optContainer = 'bg-emerald-950/60 border-emerald-500 text-white shadow-xs ring-1 ring-emerald-500';
-              letterClass = 'bg-emerald-600 text-white shadow-xs';
+              optContainer = 'bg-blue-950/60 border-blue-600 text-white shadow-xs ring-1 ring-blue-600';
+              letterClass = 'bg-blue-700 text-white shadow-xs';
             } else {
               optContainer = 'bg-[#0F172A] border-slate-700 text-slate-200 hover:border-slate-600 hover:bg-slate-800';
               letterClass = 'bg-slate-800 text-slate-400';
             }
           } else {
             if (isSelected) {
-              optContainer = 'bg-teal-50/80 border-teal-600 text-slate-900 shadow-xs ring-1 ring-teal-600';
-              letterClass = 'bg-teal-600 text-white shadow-xs';
+              optContainer = 'bg-blue-50/80 border-blue-700 text-slate-900 shadow-xs ring-1 ring-blue-700';
+              letterClass = 'bg-blue-700 text-white shadow-xs';
             } else {
               optContainer = 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/50';
               letterClass = 'bg-slate-100 text-slate-500';
@@ -796,10 +822,10 @@ const QuestionPanelLight: React.FC<QuestionPanelLightProps> = ({
               {isSelected && (
                 <div className={`hidden sm:flex text-xs font-bold items-center gap-1.5 border px-2.5 py-1 rounded-md shadow-xs ${
                   theme === 'dark' 
-                    ? 'text-emerald-400 border-emerald-500 bg-[#0F172A]' 
+                    ? 'text-blue-400 border-blue-600 bg-[#0F172A]' 
                     : theme === 'warm'
                     ? 'text-[#8D5B4C] border-[#8D5B4C] bg-[#FAF7F0]'
-                    : 'text-teal-700 border-teal-600 bg-white'
+                    : 'text-blue-800 border-blue-700 bg-white'
                 }`}>
                   <Check className="w-3.5 h-3.5 stroke-[3]" /> TERPILIH
                 </div>

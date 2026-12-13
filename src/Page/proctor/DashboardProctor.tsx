@@ -64,7 +64,7 @@ export const DashboardProctor: React.FC = () => {
   }, [selectedSesiId]);
 
   return (
-    <div className="h-screen overflow-hidden bg-[url('/bg-proctor.jpg')] bg-cover bg-center p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-teal-500/20 relative">
+    <div className="h-screen overflow-hidden edua-page-bg p-4 md:p-6 font-sans text-slate-800 flex gap-6 box-border selection:bg-blue-600/20 relative">
       
       {/* Floating Pill Sidebar */}
       <SidebarProctor activePath="/proctor/dashboard" />
@@ -87,7 +87,7 @@ export const DashboardProctor: React.FC = () => {
             <div className="bg-white/50 backdrop-blur-md border border-white/70 rounded-[2rem] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col justify-between min-h-[140px]">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 font-medium text-sm">Total Connected</span>
-                <div className="w-10 h-10 rounded-full bg-white/60 flex items-center justify-center text-teal-600 shadow-sm border border-white/50">
+                <div className="w-10 h-10 rounded-full bg-white/60 flex items-center justify-center text-blue-700 shadow-sm border border-white/50">
                   <Users className="w-5 h-5" />
                 </div>
               </div>
@@ -97,7 +97,7 @@ export const DashboardProctor: React.FC = () => {
                   <div className="w-1.5 h-3 bg-slate-300 rounded-full"></div>
                   <div className="w-1.5 h-6 bg-slate-300 rounded-full"></div>
                   <div className="w-1.5 h-4 bg-slate-300 rounded-full"></div>
-                  <div className="w-1.5 h-8 bg-teal-500 rounded-full shadow-[0_0_8px_rgba(20,184,166,0.4)]"></div>
+                  <div className="w-1.5 h-8 bg-blue-600 rounded-full shadow-[0_0_8px_rgba(37,99,235,0.4)]"></div>
                   <div className="w-1.5 h-5 bg-slate-200 rounded-full"></div>
                 </div>
               </div>
@@ -107,12 +107,12 @@ export const DashboardProctor: React.FC = () => {
             <div className="bg-white/50 backdrop-blur-md border border-white/70 rounded-[2rem] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col justify-between min-h-[140px]">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 font-medium text-sm">Token {stats.activeSession || 'Sesi'}</span>
-                <div className="w-10 h-10 rounded-full bg-white/60 flex items-center justify-center text-emerald-600 shadow-sm border border-white/50">
+                <div className="w-10 h-10 rounded-full bg-white/60 flex items-center justify-center text-blue-700 shadow-sm border border-white/50">
                   <Key className="w-5 h-5" />
                 </div>
               </div>
               <div className="flex items-center justify-between mt-4">
-                <span className="text-3xl font-black tracking-widest text-teal-800">{stats.sessionToken || '-'}</span>
+                <span className="text-3xl font-black tracking-widest text-blue-900">{stats.sessionToken || '-'}</span>
                 <button 
                   onClick={() => {
                     if (stats.sessionToken && stats.sessionToken !== '-') {
@@ -146,9 +146,9 @@ export const DashboardProctor: React.FC = () => {
                 <span className="text-slate-500 font-medium text-sm">SEB Integrity</span>
               </div>
               <div className="mt-4 flex flex-col">
-                <span className="text-3xl font-semibold tracking-tight text-emerald-600">{stats.sebIntegrity}</span>
+                <span className="text-3xl font-semibold tracking-tight text-blue-700">{stats.sebIntegrity}</span>
                 <div className="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
-                  <div className="h-full bg-emerald-500 w-full rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+                  <div className="h-full bg-blue-600 w-full rounded-full shadow-[0_0_8px_rgba(37,99,235,0.5)]"></div>
                 </div>
               </div>
             </div>
@@ -163,8 +163,8 @@ export const DashboardProctor: React.FC = () => {
               <div className="flex items-center justify-between mb-8 z-10">
                 <div className="flex items-center gap-3">
                   <span className="font-bold text-xl text-slate-800">Proctoring Monitor</span>
-                  <span className="px-3 py-1 bg-white/60 text-teal-700 text-xs font-semibold rounded-full flex items-center gap-1.5 border border-white/60 shadow-sm">
-                    <div className="w-1.5 h-1.5 rounded-full bg-teal-500"></div> On track
+                  <span className="px-3 py-1 bg-white/60 text-blue-800 text-xs font-semibold rounded-full flex items-center gap-1.5 border border-white/60 shadow-sm">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-600"></div> On track
                   </span>
                 </div>
                 <CustomDropdown
@@ -196,7 +196,7 @@ export const DashboardProctor: React.FC = () => {
                   <p className="text-slate-500 text-sm font-medium mb-1">Total Anomalies</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-bold">{stats.totalAnomalies}</span>
-                    <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-1 rounded-full border border-teal-100">Safe</span>
+                    <span className="text-xs font-bold text-blue-800 bg-blue-50 px-2 py-1 rounded-full border border-blue-100">Safe</span>
                   </div>
                 </div>
               </div>
@@ -207,32 +207,32 @@ export const DashboardProctor: React.FC = () => {
                   <AreaChart data={mockChartData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.4}/>
-                        <stop offset="95%" stopColor="#14B8A6" stopOpacity={0.05}/>
+                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.4}/>
+                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0.05}/>
                       </linearGradient>
                     </defs>
                     <Tooltip 
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', background: 'rgba(255, 255, 255, 0.9)', backdropFilter: 'blur(4px)' }} 
                       labelStyle={{ color: '#64748b', fontWeight: 'bold' }}
                     />
-                    <Area type="monotone" dataKey="score" stroke="#0F766E" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
+                    <Area type="monotone" dataKey="score" stroke="#1E3A8A" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
             {/* Quick Actions / Session Management Card */}
-            <div className="bg-gradient-to-br from-teal-600 to-emerald-600 rounded-[2rem] p-8 shadow-lg flex flex-col items-center justify-center text-center gap-3 text-white relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#1a3a8f] to-[#264fbe] rounded-[2rem] p-8 shadow-[0_12px_32px_-8px_rgba(27,56,137,0.42)] flex flex-col items-center justify-center text-center gap-3 text-white relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
               <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full blur-xl -ml-8 -mb-8"></div>
               <div className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-inner z-10">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <h3 className="text-lg font-bold z-10 leading-snug">Manajemen Sesi & Token</h3>
-              <p className="text-xs text-teal-100 z-10">Rilis token baru atau aktifkan sesi ujian berikutnya.</p>
+              <p className="text-xs text-blue-100 z-10">Rilis token baru atau aktifkan sesi ujian berikutnya.</p>
               <button 
                 onClick={() => navigate('/proctor/tokens')}
-                className="bg-white text-teal-700 hover:bg-slate-50 px-5 py-2.5 rounded-full font-bold text-sm transition-all w-full shadow-md z-10 mt-1 cursor-pointer"
+                className="bg-white text-blue-800 hover:bg-slate-50 px-5 py-2.5 rounded-full font-bold text-sm transition-all w-full shadow-md z-10 mt-1 cursor-pointer"
               >
                 Kelola Sesi & Token
               </button>
@@ -244,8 +244,8 @@ export const DashboardProctor: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <h3 className="text-xl font-bold text-slate-800">Live Participants</h3>
-                <span className="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-100 flex items-center gap-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+                <span className="text-xs font-bold text-blue-800 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 flex items-center gap-1.5 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
                   <span>{stats.activeSession}</span>
                 </span>
               </div>
@@ -279,7 +279,7 @@ export const DashboardProctor: React.FC = () => {
                           <div className="flex items-center gap-3">
                             <div className="w-24 h-2 bg-slate-200 rounded-full overflow-hidden shadow-inner">
                               <div 
-                                className="h-full bg-teal-500 rounded-full"
+                                className="h-full bg-blue-600 rounded-full"
                                 style={{ width: `${(parseInt(p.progress.split('/')[0]) / parseInt(p.progress.split('/')[1])) * 100}%` }}
                               ></div>
                             </div>
@@ -287,7 +287,7 @@ export const DashboardProctor: React.FC = () => {
                           </div>
                         </td>
                         <td className="py-4 px-2 text-right">
-                          <span className="inline-block px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-xs font-bold border border-teal-200 shadow-sm">
+                          <span className="inline-block px-3 py-1 bg-blue-50 text-blue-800 rounded-full text-xs font-bold border border-blue-200 shadow-sm">
                             {p.seb}
                           </span>
                         </td>

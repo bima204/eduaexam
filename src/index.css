@@ -1,7 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --edua-navy: #1E3A8A;
+  --edua-blue: #1D4ED8;
+  --edua-blue-bright: #2563EB;
+  --edua-red: #D81F26;
+  --edua-input-bg: #EBF1FA;
+}
+
+/* EduA Signature Ambient Background (Exact match: Cool Blue left -> White center -> Blush Pink right) */
+.edua-auth-bg {
+  background-color: #fafcff;
+  background-image:
+    radial-gradient(ellipse 55% 65% at 8% 55%, rgba(219, 234, 254, 0.58) 0%, rgba(239, 246, 255, 0.18) 55%, transparent 80%),
+    radial-gradient(ellipse 52% 62% at 95% 48%, rgba(254, 226, 226, 0.5) 0%, rgba(255, 241, 242, 0.15) 55%, transparent 80%),
+    linear-gradient(125deg, #f3f7fe 0%, #ffffff 48%, #fff6f7 100%);
+}
+
+.edua-page-bg {
+  background-color: #eef3fb;
+  background-image:
+    radial-gradient(rgba(29, 53, 135, 0.075) 1.1px, transparent 1.1px),
+    radial-gradient(ellipse 46% 52% at 6% 8%, rgba(37, 99, 235, 0.26) 0%, rgba(59, 130, 246, 0.10) 42%, transparent 72%),
+    radial-gradient(ellipse 44% 50% at 94% 10%, rgba(228, 26, 44, 0.18) 0%, rgba(251, 113, 133, 0.08) 45%, transparent 74%),
+    radial-gradient(ellipse 48% 52% at 18% 92%, rgba(29, 53, 135, 0.20) 0%, rgba(99, 102, 241, 0.09) 45%, transparent 74%),
+    radial-gradient(ellipse 45% 48% at 88% 88%, rgba(244, 63, 94, 0.16) 0%, rgba(254, 205, 211, 0.12) 48%, transparent 75%),
+    linear-gradient(135deg, #e5eefa 0%, #f1f5fc 46%, #faecef 100%);
+  background-size: 26px 26px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+.edua-btn-primary {
+  background: linear-gradient(90deg, #1b3889 0%, #264fbe 100%);
+  box-shadow: 0 8px 20px -6px rgba(27, 56, 137, 0.42);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.edua-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px -8px rgba(30, 58, 138, 0.55);
+}
+
+.edua-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 @layer base {
@@ -63,13 +105,13 @@
   color-scheme: dark;
 }
 
+[data-theme="dark"] .edua-page-bg,
 [data-theme="dark"] div[class*="bg-[url('/bg-proctor.jpg')]"] {
   background-color: #0b1120;
   background-image: 
-    radial-gradient(circle at 12% 15%, rgba(15, 23, 42, 0.94) 0%, transparent 60%),
-    radial-gradient(circle at 88% 85%, rgba(30, 41, 59, 0.90) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(11, 17, 32, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%),
-    url('/bg-proctor.jpg');
+    radial-gradient(circle at 12% 15%, rgba(30, 58, 138, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 88% 85%, rgba(220, 38, 38, 0.10) 0%, transparent 55%),
+    linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
 }
 
 [data-theme="dark"] .bg-white\/40,
@@ -149,13 +191,13 @@
   color: #3e2723;
 }
 
+[data-theme="warm"] .edua-page-bg,
 [data-theme="warm"] div[class*="bg-[url('/bg-proctor.jpg')]"] {
   background-color: #f7f3eb;
   background-image: 
     radial-gradient(circle at 12% 15%, rgba(254, 250, 242, 0.88) 0%, transparent 60%),
     radial-gradient(circle at 88% 85%, rgba(243, 235, 222, 0.88) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(247, 243, 235, 0.90) 0%, rgba(242, 235, 224, 0.94) 100%),
-    url('/bg-proctor.jpg');
+    linear-gradient(180deg, #f7f3eb 0%, #f2ebe0 100%);
 }
 
 [data-theme="warm"] .bg-white\/40,

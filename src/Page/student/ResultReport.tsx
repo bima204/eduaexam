@@ -67,19 +67,19 @@ export const ResultReport: React.FC = () => {
       <main className="flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center">
         {loading ? (
           <div className="text-center py-20 bg-white rounded-3xl p-12 border border-slate-200 shadow-sm">
-            <div className="w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div className="w-12 h-12 border-4 border-blue-700 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
             <p className="text-sm font-semibold text-slate-600">Menyimpan dan mengamankan lembar jawaban Anda...</p>
           </div>
         ) : (
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/50 flex flex-col items-center text-center">
             
             {/* Success Icon Pill */}
-            <div className="w-20 h-20 rounded-full bg-teal-50 border-4 border-teal-100 flex items-center justify-center text-teal-700 mb-5 shadow-sm">
+            <div className="w-20 h-20 rounded-full bg-blue-50 border-4 border-blue-100 flex items-center justify-center text-blue-800 mb-5 shadow-sm">
               <CheckCircle2 className="w-10 h-10 stroke-[2.2]" />
             </div>
 
             {/* Status Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold uppercase tracking-wider mb-4">
               <ShieldCheck className="w-4 h-4" />
               <span>Lembar Jawaban Berhasil Terkirim</span>
             </div>
@@ -95,7 +95,7 @@ export const ResultReport: React.FC = () => {
             {/* Notification / Announcement Card */}
             <div className="w-full bg-slate-50 border border-slate-200/80 rounded-2xl p-5 sm:p-6 mb-6 text-left">
               <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center shrink-0 mt-0.5">
                   <BellRing className="w-5 h-5" />
                 </div>
                 <div>
@@ -125,12 +125,12 @@ export const ResultReport: React.FC = () => {
               </div>
 
               <div className="bg-white border border-slate-200/70 rounded-xl p-3.5 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Status Lembar Ujian</div>
-                  <div className="text-xs font-bold text-emerald-700">Terkunci & Terverifikasi</div>
+                  <div className="text-xs font-bold text-blue-800">Terkunci & Terverifikasi</div>
                 </div>
               </div>
             </div>
@@ -140,7 +140,7 @@ export const ResultReport: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-lg shadow-teal-700/20 transition-all active:scale-98 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold shadow-lg shadow-blue-800/20 transition-all active:scale-98 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Selesai & Keluar dari Sistem</span>

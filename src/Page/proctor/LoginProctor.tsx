@@ -1,25 +1,47 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserCheck, Lock, ArrowRight, AlertCircle, Eye, EyeOff, Server } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+} from 'lucide-react';
 import api from '../../services/api';
+import { EduAWaveFooter } from '../../components/common/EduABrand';
+
+const FEATURE_PILLS = [
+  'Monitoring Peserta Secara Real-Time',
+  'Manajemen Sesi, Token & Bank Soal',
+  'Rekapitulasi Skor & Export Laporan',
+];
 
 export const LoginProctor: React.FC = () => {
   const navigate = useNavigate();
-  const [nomorInduk, setNomorInduk] = useState('admin');
+  const [nomorInduk, setNomorInduk] = useState(
+    () => localStorage.getItem('edua_exam_remember_proctor') || 'admin'
+  );
   const [kataSandi, setKataSandi] = useState('admin123');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [rememberSession, setRememberSession] = useState(
+    () => !!localStorage.getItem('edua_exam_remember_proctor')
+  );
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberSession, setRememberSession] = useState(false);
+  const [infoMsg, setInfoMsg] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setError('');
+    setInfoMsg('');
     setLoading(true);
 
     try {
       const response = await api.post('/auth/login-proctor', {
-        nomor_induk: nomorInduk,
+        nomor_induk: nomorInduk.trim(),
         kata_sandi: kataSandi,
       });
 
@@ -27,19 +49,33 @@ export const LoginProctor: React.FC = () => {
       localStorage.setItem('proctor_token', token);
       localStorage.setItem('proctor_info', JSON.stringify(proctor));
 
+      if (rememberSession) {
+        localStorage.setItem('edua_exam_remember_proctor', nomorInduk.trim());
+      } else {
+        localStorage.removeItem('edua_exam_remember_proctor');
+      }
+
       navigate('/proctor/dashboard');
     } catch (err: any) {
       console.error('[PROCTOR LOGIN ERROR]', err);
-      let msg = err.response?.data?.message || 'Gagal autentikasi NIP/Password Pengawas.';
-      
-      // Humanize raw system/SQL errors
+      let msg =
+        err.response?.data?.message ||
+        'Gagal masuk. Periksa kembali akun dan kata sandi Anda.';
+
       if (typeof msg === 'string') {
         const lowerMsg = msg.toLowerCase();
         if (lowerMsg.includes('duplicate entry')) {
-          if (lowerMsg.includes('email')) msg = 'Email ini sudah terdaftar. Silakan gunakan email lain.';
-          else msg = 'Data yang Anda masukkan sudah terdaftar di sistem.';
-        } else if (lowerMsg.includes('not found') || lowerMsg.includes('invalid') || lowerMsg.includes('wrong')) {
-          msg = 'NIP atau Password yang Anda masukkan tidak valid.';
+          if (lowerMsg.includes('email')) {
+            msg = 'Email ini sudah terdaftar. Silakan gunakan email lain.';
+          } else {
+            msg = 'Data yang Anda masukkan sudah terdaftar di sistem.';
+          }
+        } else if (
+          lowerMsg.includes('not found') ||
+          lowerMsg.includes('invalid') ||
+          lowerMsg.includes('wrong')
+        ) {
+          msg = 'Username atau kata sandi yang Anda masukkan tidak valid.';
         } else if (lowerMsg.includes('er_') || lowerMsg.includes('sql')) {
           msg = 'Terjadi kendala pada server (Database Error). Silakan periksa koneksi backend.';
         }
@@ -52,112 +88,167 @@ export const LoginProctor: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-emerald-600 via-emerald-700 to-indigo-900 font-sans selection:bg-emerald-600 selection:text-white p-4 sm:p-8 relative overflow-hidden">
-      
-      {/* Decorative backgrounds */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-400/30 blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+    <div
+      className="relative flex min-h-screen w-full items-center overflow-hidden"
+      style={{
+        background:
+          'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 48%, #FFF1F2 100%)',
+      }}
+    >
+      {/* Gelombang bersih bernuansa biru & merah EduA */}
+      <EduAWaveFooter />
 
-      <div className="max-w-[1100px] w-full flex flex-col md:flex-row items-center justify-between gap-12 lg:gap-24 relative z-10 py-10">
-        
-        {/* Left side (Branding & Text) */}
-        <div className="w-full md:w-1/2 flex flex-col text-white text-center md:text-left">
-          <div className="flex items-center justify-center md:justify-start gap-4 mb-8">
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden p-2">
-              <img src="/8Tg9xjvN_400x400-removebg-preview.png" alt="Logo Kampus" className="w-full h-full object-contain" />
+      {/* Container lebih lebar & dua kolom sejajar vertikal */}
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-12 lg:grid-cols-12 lg:gap-16 lg:px-14">
+        {/* Sisi Kiri — Branding & Ringkasan Fitur */}
+        <div className="flex flex-col items-start lg:col-span-7">
+          <img
+            src="/logo-edua.png"
+            alt="EduA Indonesia"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="-ml-5 h-52 w-auto object-contain mix-blend-multiply sm:-ml-7 sm:h-60"
+          />
+
+          <div className="-mt-6 space-y-2.5 sm:-mt-8">
+            <div className="text-sm font-extrabold uppercase tracking-[0.22em] text-[#1D3587]">
+              EduA Exam System
             </div>
-            <span className="text-3xl font-extrabold tracking-tight">STBTOEFL</span>
+            <h1 className="max-w-xl text-2xl font-bold leading-snug text-slate-800 sm:text-3xl">
+              Platform Ujian Berbasis Komputer Terpadu
+            </h1>
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-            Proctoring<br />Administration
-          </h1>
-          <p className="text-emerald-100 text-base sm:text-lg lg:text-xl max-w-md mx-auto md:mx-0 leading-relaxed mb-8">
-            Proctoring Administration Portal. Manage examination sessions, monitor students, and maintain academic integrity securely.
-          </p>
+
+          <div className="mt-7 flex flex-col items-start gap-2.5">
+            {FEATURE_PILLS.map((label) => (
+              <div
+                key={label}
+                className="inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-blue-900/5 transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Right side (Floating Form Panel) */}
-        <div className="w-full md:w-1/2 max-w-md relative">
-          {/* Form Container resembling a mobile UI card */}
-          <div className="bg-white rounded-[2rem] sm:rounded-[2.5rem] p-8 sm:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] w-full border border-white/50 relative overflow-hidden">
-            <div className="mb-10 text-center">
-              <h2 className="text-3xl font-bold text-slate-800 mb-2 tracking-tight">Welcome Back</h2>
-              <p className="text-slate-500 font-medium text-sm md:text-base">Please enter your proctor credentials to login.</p>
-            </div>
+        {/* Sisi Kanan — Kartu Login */}
+        <div className="relative w-full lg:col-span-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] opacity-60 blur-2xl"
+            style={{
+              background:
+                'radial-gradient(circle at 20% 20%, rgba(29, 53, 135, 0.18), transparent 60%), radial-gradient(circle at 80% 85%, rgba(228, 26, 44, 0.12), transparent 60%)',
+            }}
+          />
+          <div className="rounded-2xl border border-slate-200/70 bg-white p-8 shadow-2xl shadow-blue-950/10 sm:p-10">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              Masuk ke <span className="text-[#E41A2C]">Edu</span>
+              <span className="text-[#1D3587]">A</span> Exam
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Gunakan akun pengawas terdaftar untuk mengakses dashboard.
+            </p>
 
             {error && (
-              <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 text-xs flex items-start gap-3">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] font-semibold text-[#C81E1E]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {infoMsg && (
+              <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-3 text-[13px] font-medium text-[#1D3587]">
+                {infoMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-7 space-y-5">
               <div>
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                  Username / NIP Pengawas
+                </label>
                 <div className="relative">
-                  <UserCheck className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
                     required
+                    placeholder="admin / nama@edua.id"
                     value={nomorInduk}
                     onChange={(e) => setNomorInduk(e.target.value)}
-                    placeholder="NIP / Username Pengawas"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1D3587] focus:bg-white focus:ring-4 focus:ring-[#1D3587]/12"
                   />
                 </div>
               </div>
 
               <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label className="text-sm font-semibold text-slate-700">
+                    Kata Sandi
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInfoMsg('Silakan hubungi Admin EduA untuk reset kata sandi akun pengawas.')
+                    }
+                    className="text-[13px] font-semibold text-[#1D3587] hover:underline cursor-pointer"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </div>
                 <div className="relative">
-                  <Lock className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
+                    placeholder="Masukkan kata sandi"
                     value={kataSandi}
                     onChange={(e) => setKataSandi(e.target.value)}
-                    placeholder="Kata Sandi Otorisasi"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-12 py-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1D3587] focus:bg-white focus:ring-4 focus:ring-[#1D3587]/12"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    title={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#1D3587] cursor-pointer"
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center pt-2 pb-2">
+              <label className="inline-flex cursor-pointer items-center gap-2.5 py-1 text-sm font-medium text-slate-700 select-none">
                 <input
                   type="checkbox"
-                  id="rememberSession"
                   checked={rememberSession}
                   onChange={(e) => setRememberSession(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-emerald-600 bg-white focus:ring-emerald-500/20 cursor-pointer"
+                  className="h-4 w-4 rounded border-slate-300 accent-[#1D3587]"
                 />
-                <label htmlFor="rememberSession" className="ml-2 text-sm font-medium text-slate-500 cursor-pointer hover:text-slate-700 transition-colors">
-                  Remember me
-                </label>
-              </div>
+                <span>Ingat saya</span>
+              </label>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1D3587] to-[#2B52C4] py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-65"
               >
                 {loading ? (
-                  <span>Memverifikasi Otorisasi...</span>
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Memproses...
+                  </>
                 ) : (
                   <>
-                    <span>Login</span>
+                    Masuk <ArrowRight className="h-4 w-4" />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="mt-8 flex flex-col items-center justify-center gap-2 text-xs font-medium text-slate-400">
-              <div>&copy; 2026 SECURE-TOEFL CBT</div>
+            <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs font-medium text-slate-500">
+              © 2026 EduA Indonesia
             </div>
           </div>
         </div>

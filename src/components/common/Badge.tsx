@@ -14,7 +14,7 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
 }) => {
   const variantStyles = {
-    emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    emerald: 'bg-blue-600/10 text-blue-400 border-blue-600/20',
     indigo: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
     amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
     rose: 'bg-rose-500/10 text-rose-400 border-rose-500/20',

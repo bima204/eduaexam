@@ -1,4 +1,5 @@
 import pool from '../database.js';
+import { formatExamResultPayload } from '../services/managementSync.js';
 
 /**
  * Tentukan Klasifikasi Level CEFR Berdasarkan Total Skor TOEFL ITP Level 1
@@ -185,6 +186,38 @@ export async function deleteScoreRecord(req, res) {
     return res.json({ message: 'Hasil ujian berhasil dihapus' });
   } catch (error) {
     console.error('[DELETE SCORE ERROR]', error);
+    return res.status(500).json({ error: 'Server Error', message: error.message });
+  }
+}
+
+/**
+ * GET /api/integration/results
+ * Endpoint Pull untuk sinkronisasi cadangan oleh EduA Management (protected X-API-Key).
+ */
+export async function getIntegrationResults(req, res) {
+  try {
+    const { sesi_id } = req.query;
+    let query = `
+      SELECT h.*, p.nomor_induk, p.nama_lengkap, p.email,
+             COALESCE(s.nama_sesi, 'Sesi 1') AS nama_sesi,
+             COALESCE(h.sesi_id, p.sesi_id, 1) AS sesi_id
+      FROM hasil_ujian h
+      JOIN pengguna p ON h.pengguna_id = p.id
+      LEFT JOIN sesi_ujian s ON (h.sesi_id = s.id OR (h.sesi_id IS NULL AND p.sesi_id = s.id))
+    `;
+    const params = [];
+
+    if (sesi_id && sesi_id !== 'all' && sesi_id !== 'Semua') {
+      query += ` WHERE (h.sesi_id = ? OR (h.sesi_id IS NULL AND p.sesi_id = ?))`;
+      params.push(parseInt(sesi_id, 10), parseInt(sesi_id, 10));
+    }
+
+    query += ` ORDER BY h.selesai_pada DESC, h.id DESC`;
+
+    const [rows] = await pool.query(query, params);
+    return res.json(rows.map(formatExamResultPayload));
+  } catch (error) {
+    console.error('[GET INTEGRATION RESULTS ERROR]', error);
     return res.status(500).json({ error: 'Server Error', message: error.message });
   }
 }

@@ -9,13 +9,14 @@ import { fileURLToPath } from 'url';
 import { verifySebHeader } from './middleware/sebSecurity.js';
 import { verifyProctorToken } from './middleware/authProctor.js';
 import { verifyStudentToken } from './middleware/authStudent.js';
+import { verifyIntegrationApiKey } from './middleware/integrationApiKey.js';
 
 // Import Controller Logika Bisnis
 import { loginStudent, loginProctor } from './controllers/authController.js';
 import { getSessions, createSession, toggleSessionStatus, deleteSession, broadcastTokenEmail, getDashboardStats } from './controllers/sessionController.js';
 import { getQuestions, createQuestion, getPassages, createPassage, handleAudioUpload, getAudioFiles, deleteAudioFile, clearAllAudioFiles, generateTtsAudio, setMasterAudio, updateQuestion, deleteQuestion, batchDeleteQuestions, updatePassage, deletePassage } from './controllers/questionController.js';
 import { prefetchQuestions, syncAnswers, submitExam } from './controllers/examController.js';
-import { getStudentScore, getScoreRecap, deleteScoreRecord } from './controllers/scoringController.js';
+import { getStudentScore, getScoreRecap, deleteScoreRecord, getIntegrationResults } from './controllers/scoringController.js';
 import { 
   getSystemSettings, 
   saveSystemSettings, 
@@ -24,7 +25,10 @@ import {
   resetStudentSession, 
   getActiveSessionsController, 
   downloadSebConfigFile,
-  backupDatabase 
+  backupDatabase,
+  getIntegrationConfig,
+  saveIntegrationConfig,
+  generateIntegrationApiKey
 } from './controllers/systemController.js';
 
 import pool from './database.js';
@@ -48,7 +52,7 @@ app.use('/static', express.static(path.join(__dirname, 'static')));
 // ============================================================
 // 1. ROUTE AUTENTIKASI
 // ============================================================
-app.post('/api/auth/login-student', loginStudent);
+app.post('/api/auth/login-student', verifySebHeader, loginStudent);
 app.post('/api/auth/login-proctor', loginProctor);
 
 // ============================================================
@@ -203,6 +207,11 @@ app.get('/api/scores/recap', verifyProctorToken, getScoreRecap);
 app.delete('/api/scores/:id', verifyProctorToken, deleteScoreRecord);
 
 // ============================================================
+// 5b. ROUTE INTEGRASI EDUA MANAGEMENT (X-API-Key Protected)
+// ============================================================
+app.get('/api/integration/results', verifyIntegrationApiKey, getIntegrationResults);
+
+// ============================================================
 // 6. ROUTE PENGATURAN SISTEM & JARINGAN (PORTAL PENGAWAS)
 // ============================================================
 app.get('/api/system/settings', verifyProctorToken, getSystemSettings);
@@ -213,6 +222,9 @@ app.post('/api/system/reset-session', verifyProctorToken, resetStudentSession);
 app.get('/api/system/active-sessions', verifyProctorToken, getActiveSessionsController);
 app.get('/api/system/download-seb-config', verifyProctorToken, downloadSebConfigFile);
 app.get('/api/system/backup-db', verifyProctorToken, backupDatabase);
+app.get('/api/system/integration', verifyProctorToken, getIntegrationConfig);
+app.post('/api/system/integration', verifyProctorToken, saveIntegrationConfig);
+app.post('/api/system/integration/generate-key', verifyProctorToken, generateIntegrationApiKey);
 
 // Health Check
 app.get('/api/health', (req, res) => {
@@ -242,9 +254,9 @@ app.get('*', (req, res, next) => {
     return res.sendFile(path.join(clientDist, 'index.html'));
   }
 
-  // Di mode development (Vite), alihkan browser langsung ke port client 5173
+  // Di mode development (Vite), alihkan browser langsung ke port client 5174
   const host = req.hostname;
-  return res.redirect(`http://${host}:5173${req.originalUrl}`);
+  return res.redirect(`http://${host}:5174${req.originalUrl}`);
 });
 
 app.listen(PORT, () => {

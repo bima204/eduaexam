@@ -15,7 +15,7 @@ export default defineConfig({
   },
   server: {
     host: true, // Membuka akses untuk network/LAN
-    port: 5173,
+    port: 5174,
     allowedHosts: true, // Mengizinkan akses dari ngrok
     watch: {
       ignored: [
@@ -28,12 +28,12 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:5002',
         changeOrigin: true,
         secure: false,
       },
       '/static': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:5002',
         changeOrigin: true,
         secure: false,
       },

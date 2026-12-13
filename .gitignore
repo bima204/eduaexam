@@ -4,3 +4,4 @@ ngrok.exe
 .env
 .env.*
 !.env.example
+*.zip
